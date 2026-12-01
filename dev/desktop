@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# コンテナの中で使う。Plasma のデスクトップ全体を画面なしで動かし、土台（base/）に替えて画像にする
+#   dev/desktop <幅> <高さ> <出力.png> [開いた後に動かす Plasma スクリプト.js]
+set -euo pipefail
+w="$1"; h="$2"; out="$(realpath -m "$3")"; script="${4:+$(realpath "$4")}"
+export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+[ -d base ] && kpackagetool6 -t Plasma/Applet -i base >/dev/null
+KOMA_AUTHOR=tester ./koma new dev-clock "$XDG_RUNTIME_DIR" >/dev/null && kpackagetool6 -t Plasma/Applet -i "$XDG_RUNTIME_DIR/dev-clock" >/dev/null
+for p in pieces/*/; do [ -f "$p/metadata.json" ] && kpackagetool6 -t Plasma/Applet -i "$p" >/dev/null; done
+cat > "$XDG_RUNTIME_DIR/session.sh" <<S
+#!/bin/bash
+export QT_FORCE_STDERR_LOGGING=1
+QT_QPA_PLATFORM=wayland /usr/libexec/kactivitymanagerd >"$XDG_RUNTIME_DIR/act" 2>&1 &
+sleep 2
+wait_shell() { for i in \$(seq 40); do sleep .5; dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.freedesktop.DBus.Peer.Ping >/dev/null 2>&1 && break; done; }
+plasmashell --no-respawn 2>/dev/null & 
+wait_shell; sleep 4
+# 1 回目でできた設定のデスクトップを、土台に書き替えて起動し直す
+kill %2 2>/dev/null; kquitapp6 plasmashell >/dev/null 2>&1; sleep 3
+[ -d base ] && sed -i 's/^plugin=org.kde.plasma.folder\$/plugin=io.github.nagata1634.koma/; s/^plugin=org.kde.desktopcontainment\$/plugin=io.github.nagata1634.koma/' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+plasmashell --no-respawn 2>"$XDG_RUNTIME_DIR/log" &
+wait_shell
+sleep 3
+if [ -n "$script" ]; then
+  dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:"\$(cat "$script")" 2>&1 | sed -n 's/^ *string/スクリプト/p'
+  sleep 5
+fi
+if [ -n "${AFTER:-}" ]; then
+  kquitapp6 plasmashell >/dev/null 2>&1; sleep 3
+  CONF="$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" bash -c "${AFTER:-}"
+  plasmashell --no-respawn 2>>"$XDG_RUNTIME_DIR/log" &
+  wait_shell; sleep 4
+fi
+[ -n "${EDIT:-}" ] && { qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode true 2>&1 || dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.freedesktop.DBus.Properties.Set string:org.kde.PlasmaShell string:editMode variant:boolean:true 2>&1 | sed "s/^/editMode /"; sleep 3; }
+spectacle -b -n -f -o "$out" 2>>"$XDG_RUNTIME_DIR/log"
+S
+chmod +x "$XDG_RUNTIME_DIR/session.sh"
+timeout 120 dbus-run-session -- kwin_wayland --virtual --width "$w" --height "$h" --no-lockscreen --exit-with-session "$XDG_RUNTIME_DIR/session.sh" >"$XDG_RUNTIME_DIR/kwin" 2>&1 || true
+grep -a 'スクリプト' "$XDG_RUNTIME_DIR/kwin" || true
+[ -n "${DEBUG:-}" ] && tail -5 "$XDG_RUNTIME_DIR/act"
+grep -aE '\.(qml|js):[0-9]+' "$XDG_RUNTIME_DIR/log" | grep -aE 'koma|Error|error|dev-clock|devclock' | sort | uniq -c | sort -rn | cut -c1-260 | head -14 || true
+[ -n "${DEBUG:-}" ] && grep -A4 -aE "^\[Containments\]\[[0-9]+\](\[General\]|\[Applets\].*)?$|^layout" "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" | grep -aE "plugin=(io|org.kde.plasma.folder)|^layout" | cut -c1-300
+[ -s "$out" ] && echo "画像 $out" || { tail -8 "$XDG_RUNTIME_DIR/log"; exit 1; }

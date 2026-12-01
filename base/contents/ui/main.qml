@@ -1,0 +1,169 @@
+// SPDX-FileCopyrightText: 2026 nagata1634
+// SPDX-License-Identifier: MIT
+// 土台: マス目に駒を並べる。計算は core、置き場は設定に記録する。駒には何も伝えない（大きさだけが決まる）。
+import QtQuick
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
+import "code/core.js" as Core
+
+ContainmentItem {
+    id: root
+
+    readonly property rect work: availableScreenRect
+    readonly property var cells: work.width > 0 ? Core.grid({ x: work.x, y: work.y, width: work.width, height: work.height }) : null
+    readonly property string shape: cells ? cells.cols + "x" + cells.rows : ""
+    readonly property bool editing: Plasmoid.containment.corona?.editMode ?? false
+    property bool ready: false
+    property var items: []    // いまの並び [{id, col, row, w, h}]
+    property var waiting: []  // 入りきらない駒（消さずに隠しておく）
+    property var pieces: ({}) // id → Piece
+    property string broken: "" // 読めなかった記録があるとき
+
+    function piecesIds() { return Object.keys(pieces) }
+
+    /** 設定から読む。壊れていれば控え。どちらも読めないなら空だが、書き込みはしない */
+    function screens() {
+        const text = Plasmoid.configuration.layout
+        if (!text) return {}
+        const now = Core.readLayout(text)
+        if (now) { broken = ""; return now }
+        const before = Core.readLayout(Plasmoid.configuration.layoutBackup)
+        broken = before ? "記録が壊れていたので、前の控えで並べました" : "記録が読めません。並びは保存しません"
+        return before || null
+    }
+    function load() {
+        if (!cells || !ready) return
+        const all = screens() || {}
+        let known = all[shape]?.items
+        let stored = known
+        if (!known) {
+            // このマス目は初めて。一番新しい別の形から引き継ぐ
+            const other = Object.keys(all).pop()
+            known = other ? all[other].items : []
+        }
+        const ids = piecesIds()
+        const result = Core.carry(known.filter(t => ids.includes(t.id)), cells)
+        items = result.items
+        waiting = result.out
+        ids.filter(id => !items.some(t => t.id === id) && !waiting.some(t => t.id === id)).forEach(id => add(id, 2, 2))
+        arrange()
+    }
+    function add(id, w, h) {
+        // 空きに入らなければ小さくしてみる。それでも無ければ隠しておく
+        const sizes = [[w, h], [2, 2], [2, 1], [1, 1]].filter(s => s[0] <= w && s[1] <= h)
+        for (const [sw, sh] of sizes) {
+            const p = Core.firstFree(cells, items, sw, sh)
+            if (p) {
+                items = items.concat([{ id: id, col: p.col, row: p.row, w: sw, h: sh }])
+                return
+            }
+        }
+        waiting = waiting.concat([{ id: id, col: 0, row: 0, w: w, h: h }])
+    }
+    function arrange() {
+        for (const id of piecesIds()) {
+            const t = items.find(t => t.id === id)
+            const piece = pieces[id]
+            piece.visible = !!t
+            if (t && !piece.held) piece.put(Core.rect(cells, t.col, t.row, t.w, t.h, Plasmoid.configuration.gap))
+        }
+    }
+    function save() {
+        const all = screens()
+        if (!all || !cells) return // 読めない記録を空で上書きしない
+        const text = Core.writeLayout(Object.assign({}, all, { [shape]: { cols: cells.cols, rows: cells.rows, items: items.concat(waiting) } }))
+        if (text === Plasmoid.configuration.layout) return
+        if (Core.readLayout(Plasmoid.configuration.layout)) Plasmoid.configuration.layoutBackup = Plasmoid.configuration.layout
+        Plasmoid.configuration.layout = text
+    }
+    /** 動かす・大きさを変える。置けなければ元へ戻す */
+    function change(id, col, row, w, h) {
+        const others = items.filter(t => t.id !== id)
+        if (w >= 1 && h >= 1 && Core.free(cells, others, col, row, w, h)) {
+            items = others.concat([{ id: id, col: col, row: row, w: w, h: h }])
+            save()
+        }
+        arrange()
+    }
+
+    function addApplet(applet) {
+        const id = String(applet.id)
+        if (pieces[id]) return
+        const piece = pieceComponent.createObject(layer, { pieceId: id, applet: applet })
+        pieces = Object.assign({}, pieces, { [id]: piece })
+        const item = root.itemFor(applet)
+        if (item) {
+            item.parent = piece.holder
+            item.anchors.fill = piece.holder
+            item.visible = true
+        }
+        if (ready) load()
+        if (ready) save()
+    }
+    function removeApplet(applet) {
+        const id = String(applet.id)
+        const rest = Object.assign({}, pieces)
+        rest[id]?.destroy()
+        delete rest[id]
+        pieces = rest
+        items = items.filter(t => t.id !== id)
+        waiting = waiting.filter(t => t.id !== id)
+        save()
+    }
+
+    onCellsChanged: load()
+    Component.onCompleted: {
+        for (const applet of Plasmoid.applets) addApplet(applet)
+        ready = true
+        load()
+    }
+    Connections {
+        target: Plasmoid
+        function onAppletAdded(applet) { root.addApplet(applet) }
+        function onAppletRemoved(applet) { root.removeApplet(applet) }
+    }
+    DropArea {
+        anchors.fill: parent
+        onDropped: drop => root.processMimeData(drop, drop.x, drop.y)
+    }
+
+    // 並べ替え中だけ、マス目を見せる
+    Repeater {
+        model: root.editing && root.cells ? root.cells.cols * root.cells.rows : 0
+        Rectangle {
+            required property int index
+            readonly property var r: Core.rect(root.cells, index % root.cells.cols, Math.floor(index / root.cells.cols), 1, 1, Plasmoid.configuration.gap)
+            x: r.x; y: r.y; width: r.width; height: r.height
+            radius: Kirigami.Units.cornerRadius
+            color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.25)
+        }
+    }
+    Item {
+        id: layer
+        anchors.fill: parent
+    }
+    // 知らせ（駒に重ならないよう、上に板を敷いて出す）
+    Rectangle {
+        visible: note.text !== ""
+        z: 1
+        x: root.work.x + (root.work.width - width) / 2
+        y: root.work.y + 8
+        width: note.implicitWidth + 24
+        height: note.implicitHeight + 12
+        radius: height / 2
+        color: Kirigami.Theme.backgroundColor
+        border.color: Kirigami.Theme.negativeTextColor
+        Text {
+            id: note
+            anchors.centerIn: parent
+            text: root.broken || (root.waiting.length && root.editing ? i18n("入りきらない駒 %1 個", root.waiting.length) : "")
+            color: Kirigami.Theme.negativeTextColor
+        }
+    }
+    Component {
+        id: pieceComponent
+        Piece { base: root }
+    }
+}

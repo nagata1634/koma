@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- 置き場の記録（core/layout.js の形。マス目の形ごと） -->
+    <entry name="layout" type="String"><default></default></entry>
+    <!-- 前の控え（記録が壊れたときに使う） -->
+    <entry name="layoutBackup" type="String"><default></default></entry>
+    <entry name="gap" type="Int"><default>16</default></entry>
+  </group>
+</kcfg>
