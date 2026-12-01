@@ -47,7 +47,7 @@ Item {
         anchors.fill: parent
         radius: 12
         visible: !piece.plain || piece.failed || piece.base.editing
-        color: Qt.alpha(Kirigami.Theme.backgroundColor, piece.plain && !piece.failed ? 0.3 : 0.72)
+        color: Qt.alpha(Kirigami.Theme.backgroundColor, piece.plain && !piece.failed ? 0.3 : piece.base.panelOpacity)
     }
     // どのウィジェットもマス目の大きさに入れる。それより小さくできない作りなら、中身ごと縮める
     Item {

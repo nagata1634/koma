@@ -7,5 +7,6 @@
     <!-- 前の控え（記録が壊れたときに使う） -->
     <entry name="layoutBackup" type="String"><default></default></entry>
     <entry name="gap" type="Int"><default>16</default></entry>
+    <entry name="opacity" type="Int"><default>72</default></entry>
   </group>
 </kcfg>

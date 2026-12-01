@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import "code/core.js" as Core
+import "code/Arrange.js" as Arrange
 
 ContainmentItem {
     id: root
@@ -14,7 +15,12 @@ ContainmentItem {
     readonly property var cells: work.width > 0 ? Core.grid({ x: work.x, y: work.y, width: work.width, height: work.height }) : null
     readonly property string shape: cells ? cells.cols + "x" + cells.rows : ""
     readonly property bool editing: Plasmoid.containment.corona?.editMode ?? false
+    readonly property real panelOpacity: Plasmoid.configuration.opacity / 100
     property bool ready: false
+    Connections {
+        target: Plasmoid.configuration
+        function onValueChanged(key) { if (key === "gap") root.arrange() }
+    }
     property var items: []    // いまの並び [{id, col, row, w, h}]
     property var waiting: []  // 入りきらない駒（消さずに隠しておく）
     property var absent: []   // 記録にあるが今は開かれていない駒（外れたウィジェットが戻ったときのため、置き場を残す）
@@ -103,11 +109,11 @@ ContainmentItem {
         if (Core.readLayout(Plasmoid.configuration.layout)) Plasmoid.configuration.layoutBackup = Plasmoid.configuration.layout
         Plasmoid.configuration.layout = text
     }
-    /** 動かす・大きさを変える。置けなければ元へ戻す */
+    /** 動かす・大きさを変える。決め方は Arrange.js（置けなければ null で、元へ戻る） */
     function change(id, col, row, w, h) {
-        const others = items.filter(t => t.id !== id)
-        if (w >= 1 && h >= 1 && Core.free(cells, others, col, row, w, h)) {
-            items = others.concat([{ id: id, col: col, row: row, w: w, h: h }])
+        const next = Arrange.change(cells, items, id, col, row, w, h)
+        if (next) {
+            items = next
             save()
         }
         arrange()
