@@ -9,11 +9,12 @@
 | `core/` | マス目の計算と、置き場の記録 | 試験あり |
 | `screens/` | どの画面を何番にするかの判定（画面は変えない） | 試験あり |
 | `weather/` | 世界の天気を読んで形をそろえる（[取得元](weather/README.md)） | 試験あり（通信あり） |
+| `koma`・`template/` | 駒を作る道具と、動くひな形 | |
 | `catalog/`・`docs/` | [カタログ](https://nagata1634.github.io/koma/) | |
 
+- **3 分で駒を作る: [CONTRIBUTING.md](CONTRIBUTING.md)**（`./koma new my-clock`）。コードを書かない人の参加口もあります
 - 駒の約束は [PIECES.md](PIECES.md)（5 つだけ）
 - 窓を同じマス目に寄せる [Half Snap](https://github.com/nagata1634/kwin-halfsnap)
-- 載せ方は [CONTRIBUTING.md](CONTRIBUTING.md)
 
 試験: `node core/test.js` / `cd screens && python3 test_roles.py`
 

@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "@ID@",
+    "Name": "@NAME@",
+    "Description": "",
+    "Icon": "preferences-system-time",
+    "Category": "Miscellaneous",
+    "License": "MIT",
+    "Version": "0.1"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Koma": { "version": 1, "sizes": ["2x1", "4x2"] }
+}

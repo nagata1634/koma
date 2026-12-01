@@ -1,0 +1,15 @@
+name: 駒のアイデア / Idea
+description: コードは要りません。欲しい駒を書いてください / No code needed
+title: "アイデア: "
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: 何が見えると助かりますか, placeholder: "例: 次のバスまでの分数" }
+    validations: { required: true }
+  - type: textarea
+    id: small
+    attributes: { label: 一番小さいとき、主役は 1 つだけ何ですか }
+  - type: textarea
+    id: big
+    attributes: { label: 大きいとき、ほかに何が見たいですか }

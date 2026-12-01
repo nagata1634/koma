@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# 駒を作る小さな道具。
+#   ./koma new <名前> [置き場]   ひな形から駒を作る（例 ./koma new my-clock ~/src）
+#   ./koma check <駒>            壊れていないか見る
+#   ./koma try <駒>              窓で試す（plasmoidviewer か plasmawindowed）
+#   ./koma add <駒>              自分の Plasma に入れる・入れ直す
+#   ./koma remove <駒>           外す
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+die() { echo "koma: $*" >&2; exit 1; }
+id_of() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$1/metadata.json"; }
+
+case "${1:-}" in
+new)
+  name="${2:-}"; [[ "$name" =~ ^[a-z][a-z0-9-]{1,40}$ ]] || die "名前は小文字の英数字とハイフンで"
+  dir="${3:-.}/$name"; [ ! -e "$dir" ] || die "$dir はもうあります"
+  who="${KOMA_AUTHOR:-$(id -un)}"; who="$(printf %s "$who" | tr -cd 'A-Za-z0-9_')"
+  mkdir -p "$(dirname "$dir")"; cp -r "$here/template" "$dir"
+  sed -i "s/@ID@/io.github.${who:-me}.${name//-/}/; s/@NAME@/$name/" "$dir/metadata.json"
+  echo "$dir を作りました。次は: $0 try $dir" ;;
+check)
+  dir="${2:?駒の場所}"; [ -f "$dir/metadata.json" ] || die "metadata.json がありません"
+  python3 -I - "$dir" <<'P'
+import json, os, re, sys
+d = sys.argv[1]
+bad, tip = [], []
+try:
+    m = json.load(open(os.path.join(d, "metadata.json")))
+except ValueError as e:
+    sys.exit(f"NG metadata.json を読めない: {e}")
+k = m.get("KPlugin", {})
+if m.get("KPackageStructure") != "Plasma/Applet": bad.append('KPackageStructure は "Plasma/Applet"')
+if not re.fullmatch(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_-]+)+", k.get("Id", "")): bad.append("KPlugin.Id は io.github.名前.駒 の形")
+if not k.get("Name"): bad.append("KPlugin.Name が無い")
+if not os.path.isfile(os.path.join(d, "contents/ui/main.qml")): bad.append("contents/ui/main.qml が無い")
+if not k.get("License"): tip.append("KPlugin.License を書くと、ほかの人が直しやすい")
+s = m.get("X-Koma", {}).get("sizes")
+if not s: tip.append('X-Koma.sizes（例 ["2x1"]）を書くと、向いた大きさで置ける')
+elif not (isinstance(s, list) and all(isinstance(x, str) and re.fullmatch(r"\d{1,2}x\d{1,2}", x) for x in s)): tip.append('X-Koma.sizes は "4x2" の形の並び')
+for x in tip: print("おすすめ", x)
+for x in bad: print("NG", x)
+sys.exit(1 if bad else 0)
+P
+  lint="$(command -v qmllint-qt6 || command -v qmllint6 || command -v qmllint || ls /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint 2>/dev/null | head -1 || true)"
+  if [ -n "$lint" ]; then
+    out="$(find "$dir" -name '*.qml' -exec "$lint" {} + 2>&1)" || { echo "$out"; die "QML に誤りがあります"; }
+    if grep -q '\[syntax\]' <<<"$out"; then echo "$out"; die "QML に誤りがあります"; fi
+  else echo "（qmllint が無いので QML は見ていません）"; fi
+  echo OK ;;
+try)
+  dir="${2:?駒の場所}"
+  if command -v plasmoidviewer >/dev/null; then exec plasmoidviewer -a "$(realpath "$dir")"; fi
+  command -v plasmawindowed >/dev/null || die "plasmoidviewer（plasma-sdk）か plasmawindowed が要ります"
+  echo "plasmoidviewer が無いので、一度入れてから窓で開きます"; "$0" add "$dir"; exec plasmawindowed "$(id_of "$dir")" ;;
+add)
+  dir="${2:?駒の場所}"; "$0" check "$dir"; id="$(id_of "$dir")"
+  if kpackagetool6 -t Plasma/Applet -s "$id" >/dev/null 2>&1; then kpackagetool6 -t Plasma/Applet -u "$dir"; else kpackagetool6 -t Plasma/Applet -i "$dir"; fi ;;
+remove) kpackagetool6 -t Plasma/Applet -r "$(id_of "${2:?駒の場所}")" ;;
+*) sed -n '3,9p' "$here/koma" | sed 's/^# \{0,1\}//' ;;
+esac

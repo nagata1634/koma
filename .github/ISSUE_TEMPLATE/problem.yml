@@ -1,0 +1,12 @@
+name: うまく動かない / Problem
+description: 分かる範囲だけで構いません
+title: "動かない: "
+labels: [problem]
+body:
+  - type: textarea
+    id: did
+    attributes: { label: 何をして、どうなりましたか }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: 環境（分かれば）, placeholder: "Plasma 6.7 / Wayland / Fedora" }
