@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# コンテナの中で命令を動かす。例: dev/run ./koma check template
+# 渡すのは koma（と隣の kwin-halfsnap）だけ。ホーム・鍵・画面・D-Bus は渡さない。通信は NET=1 のときだけ
+# 駒を画像にするとき（dev/shot）は GPU=1 を付ける（描画装置だけを渡す。KWin が要る）
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+net=none; [ "${NET:-}" = 1 ] && net=slirp4netns
+args=(--rm --cpus=4 --memory=6g --pids-limit=2000 --cap-drop=all --security-opt no-new-privileges
+      --security-opt label=disable --userns=keep-id:uid=1000,gid=1000 --network "$net" ${GPU:+--device /dev/dri/renderD128}
+      -v "$here:/work/koma" -w /work/koma)
+[ -d "$here/../kwin-halfsnap" ] && args+=(-v "$(realpath "$here/../kwin-halfsnap"):/work/kwin-halfsnap")
+exec podman run "${args[@]}" koma-dev "$@"

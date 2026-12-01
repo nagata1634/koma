@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# 駒を作って試す場所。自分のデスクトップとは別の Plasma が、中で画面なしで動く
+FROM registry.fedoraproject.org/fedora:44
+RUN dnf -y install --setopt=install_weak_deps=False \
+      plasma-desktop plasma-workspace kwin kf6-kpackage plasma-sdk qt6-qtdeclarative-devel \
+      dbus-daemon nodejs python3 git-core spectacle mesa-dri-drivers google-noto-sans-cjk-fonts glibc-langpack-ja \
+    && dnf clean all && useradd -m dev
+# 権限なしで動かすため、KWin の優先権（cap_sys_nice）を外す
+RUN setcap -r /usr/bin/kwin_wayland
+USER dev
+ENV LANG=ja_JP.UTF-8
+WORKDIR /home/dev

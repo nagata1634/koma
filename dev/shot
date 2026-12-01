@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# コンテナの中で使う。駒を画面なしの KWin に 1 つ開き、画像にする: dev/shot <駒> <幅> <高さ> <出力.png>
+set -euo pipefail
+dir="$1"; w="$2"; h="$3"; out="$(realpath -m "$4")"
+export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+kpackagetool6 -t Plasma/Applet -i "$dir" >/dev/null
+id="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$dir/metadata.json")"
+cat > "$XDG_RUNTIME_DIR/session.sh" <<S
+#!/bin/bash
+QT_FORCE_STDERR_LOGGING=1 plasmawindowed "$id" 2>"$XDG_RUNTIME_DIR/log" &
+sleep 6
+spectacle -b -n -f -o "$out" 2>>"$XDG_RUNTIME_DIR/log"
+kill %1
+S
+chmod +x "$XDG_RUNTIME_DIR/session.sh"
+timeout 60 dbus-run-session -- kwin_wayland --virtual --width "$w" --height "$h" --no-lockscreen --exit-with-session "$XDG_RUNTIME_DIR/session.sh" >"$XDG_RUNTIME_DIR/kwin" 2>&1 || true
+grep -iE 'qml|error' "$XDG_RUNTIME_DIR/log" | grep -v propagateSize | head -10 || true
+[ -s "$out" ] && echo "画像 $out" || { tail -5 "$XDG_RUNTIME_DIR/kwin"; tail -5 "$XDG_RUNTIME_DIR/log"; exit 1; }
