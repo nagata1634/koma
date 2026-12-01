@@ -55,7 +55,13 @@ try)
   echo "plasmoidviewer が無いので、一度入れてから窓で開きます"; "$0" add "$dir"; exec plasmawindowed "$(id_of "$dir")" ;;
 add)
   dir="${2:?駒の場所}"; "$0" check "$dir"; id="$(id_of "$dir")"
+  to="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/$id"
+  # kpackagetool6 の入れ直しは、リンクの先（作業フォルダ）の中身まで消す
+  [ ! -L "$to" ] || die "$to はリンクです。入れ直しは要りません（plasmashell を開き直すだけ）"
   if kpackagetool6 -t Plasma/Applet -s "$id" >/dev/null 2>&1; then kpackagetool6 -t Plasma/Applet -u "$dir"; else kpackagetool6 -t Plasma/Applet -i "$dir"; fi ;;
-remove) kpackagetool6 -t Plasma/Applet -r "$(id_of "${2:?駒の場所}")" ;;
+remove)
+  id="$(id_of "${2:?駒の場所}")"
+  [ ! -L "${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/$id" ] || die "リンクで入っています。リンクだけを消してください"
+  kpackagetool6 -t Plasma/Applet -r "$id" ;;
 *) sed -n '3,9p' "$here/koma" | sed 's/^# \{0,1\}//' ;;
 esac
