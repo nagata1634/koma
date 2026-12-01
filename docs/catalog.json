@@ -10,5 +10,24 @@
   "license": "MIT",
   "status": "early",
   "repo": "https://github.com/nagata1634/kwin-halfsnap"
+ },
+ {
+  "id": "koma-weather",
+  "type": "piece",
+  "name": "Koma Weather",
+  "name_ja": "コマの天気",
+  "summary": "Weather whose main message depends on its size; worldwide, no keys",
+  "summary_ja": "大きさごとに主役が変わる天気。世界中、登録なし",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+   "2x1",
+   "4x2",
+   "2x4",
+   "4x4",
+   "6x4"
+  ],
+  "repo": "https://github.com/nagata1634/koma"
  }
 ]

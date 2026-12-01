@@ -14,3 +14,6 @@ jobs:
         working-directory: screens
       - run: node catalog/check.js && git diff --exit-code docs/catalog.json
       - run: ./koma new ci-piece /tmp && ./koma check /tmp/ci-piece
+      - run: python3 -B test_advice.py
+        working-directory: weather
+      - run: base/build.sh --check && pieces/build.sh --check && ./koma check base && ./koma check pieces/weather
