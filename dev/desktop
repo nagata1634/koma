@@ -30,7 +30,7 @@ if [ -n "${AFTER:-}" ]; then
   kquitapp6 plasmashell >/dev/null 2>&1; sleep 3
   CONF="$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" bash -c "${AFTER:-}"
   plasmashell --no-respawn 2>>"$XDG_RUNTIME_DIR/log" &
-  wait_shell; sleep 4
+  wait_shell; sleep ${SETTLE:-4}
 fi
 [ -n "${EDIT:-}" ] && { qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.editMode true 2>&1 || dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.freedesktop.DBus.Properties.Set string:org.kde.PlasmaShell string:editMode variant:boolean:true 2>&1 | sed "s/^/editMode /"; sleep 3; }
 spectacle -b -n -f -o "$out" 2>>"$XDG_RUNTIME_DIR/log"
