@@ -1,0 +1,17 @@
+{
+  "id": "task-widget",
+  "type": "piece",
+  "name": "Task Widget",
+  "name_ja": "ToDo",
+  "summary": "Google Tasks: tick to complete, add; never deletes",
+  "summary_ja": "Google ToDo。完了と追加だけ（消す操作なし）",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+    "2x1",
+    "3x3",
+    "4x4"
+  ],
+  "repo": "https://github.com/nagata1634/plasma-mailwidget"
+}

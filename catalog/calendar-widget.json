@@ -1,0 +1,16 @@
+{
+  "id": "calendar-widget",
+  "type": "piece",
+  "name": "Calendar Widget",
+  "name_ja": "予定",
+  "summary": "Month and events from iCalendar feeds",
+  "summary_ja": "月のカレンダーと予定（ICS）",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+    "2x2",
+    "5x3"
+  ],
+  "repo": "https://github.com/nagata1634/plasma-mailwidget"
+}

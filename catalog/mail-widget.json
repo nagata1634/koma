@@ -1,0 +1,17 @@
+{
+  "id": "mail-widget",
+  "type": "piece",
+  "name": "Mail Widget",
+  "name_ja": "メール",
+  "summary": "Gmail inbox (headers only); keys stay in the Secret Service",
+  "summary_ja": "Gmail の受信箱（差出人・件名・日時だけ）。鍵は KWallet など",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+    "2x1",
+    "4x2",
+    "4x4"
+  ],
+  "repo": "https://github.com/nagata1634/plasma-mailwidget"
+}
