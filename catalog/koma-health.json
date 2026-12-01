@@ -1,0 +1,17 @@
+{
+  "id": "koma-health",
+  "type": "piece",
+  "name": "Koma Health",
+  "name_ja": "コマの調子",
+  "summary": "Battery and CPU temperature, read locally",
+  "summary_ja": "バッテリーと CPU の温度。手元で読むだけ",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+    "2x1",
+    "2x2",
+    "4x2"
+  ],
+  "repo": "https://github.com/nagata1634/koma"
+}

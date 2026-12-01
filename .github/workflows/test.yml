@@ -18,3 +18,5 @@ jobs:
         working-directory: weather
       - run: base/build.sh --check && pieces/build.sh --check && ./koma check base && ./koma check pieces/weather
       - run: python3 -B pieces/rss/test_rss.py && ./koma check pieces/rss
+      - run: python3 -B pieces/market/test_market.py
+      - run: bash pieces/health/test_health.sh && ./koma check pieces/market && ./koma check pieces/health
