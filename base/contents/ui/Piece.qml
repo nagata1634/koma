@@ -21,6 +21,23 @@ Item {
     readonly property bool plain: (applet.effectiveBackgroundHints & (PlasmaCore.Types.StandardBackground | PlasmaCore.Types.TranslucentBackground)) === 0
 
     function put(r) { x = r.x; y = r.y; width = r.width; height = r.height }
+    /** 作者が決めた大きさ（分からなければ 0）。情報ファイルの sizes が先、次に本来の大きさ、最小の大きさ */
+    function wanted() {
+        const item = holder.content
+        if (!item || failed) return { width: 0, height: 0 }
+        const cell = base.cells.cell
+        const first = String(declared()).match(/^(\d{1,2})x(\d{1,2})$/)
+        if (first) return { width: first[1] * cell - 16, height: first[2] * cell - 16 }
+        const full = item.fullRepresentationItem ?? item
+        const pick = (pref, implicit, min) => Math.max(pref > 0 && isFinite(pref) ? pref : implicit > 0 ? implicit : 0, min > 0 ? min : 0)
+        return {
+            width: pick(Math.max(item.Layout.preferredWidth, full.Layout.preferredWidth), full.implicitWidth, Math.max(item.Layout.minimumWidth, full.Layout.minimumWidth)),
+            height: pick(Math.max(item.Layout.preferredHeight, full.Layout.preferredHeight), full.implicitHeight, Math.max(item.Layout.minimumHeight, full.Layout.minimumHeight)),
+        }
+    }
+    function declared() {
+        try { return applet.metaData.rawData["X-Koma"].sizes[0] } catch (e) { return "" }
+    }
     function mine() { return base.items.find(t => t.id === pieceId) }
 
     Behavior on x { enabled: !piece.held; NumberAnimation { duration: Kirigami.Units.shortDuration } }

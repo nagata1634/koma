@@ -18,6 +18,7 @@ ContainmentItem {
     property var items: []    // いまの並び [{id, col, row, w, h}]
     property var waiting: []  // 入りきらない駒（消さずに隠しておく）
     property var absent: []   // 記録にあるが今は開かれていない駒（外れたウィジェットが戻ったときのため、置き場を残す）
+    property var fresh: []    // 足したばかりで、まだ置いていない駒
     property var pieces: ({}) // id → Piece
     property string broken: "" // 読めなかった記録があるとき
 
@@ -48,12 +49,35 @@ ContainmentItem {
         absent = known.filter(t => !ids.includes(t.id))
         items = result.items
         waiting = result.out
-        ids.filter(id => !items.some(t => t.id === id) && !waiting.some(t => t.id === id)).forEach(id => add(id, 2, 2))
         arrange()
+        // 記録に無い駒は、中身の大きさが決まるのを少し待ってから置く
+        fresh = ids.filter(id => !items.some(t => t.id === id) && !waiting.some(t => t.id === id))
+        // 広い所で開いてから測る（狭いと、アイコンだけの見た目になって大きさが分からない）
+        for (const id of fresh) pieces[id].put({ x: work.x, y: work.y, width: 6 * cells.cell, height: 6 * cells.cell })
+        if (fresh.length) settle.restart()
     }
+    /** 中身の大きさから、ちょうどよいマス数を決める。分からなければ 2×2 */
+    function cellsFor(id) {
+        const want = pieces[id].wanted()
+        const gap = Plasmoid.configuration.gap
+        // 少し足りないだけなら、縮めて収める方がすき間ができない（4 分の 1 マスまで）
+        const count = (size, limit) => size > 0 ? Math.max(1, Math.min(limit, Math.ceil((size + gap) / cells.cell - 0.25))) : Math.min(2, limit)
+        return { w: count(want.width, Math.min(6, cells.cols)), h: count(want.height, Math.min(6, cells.rows)) }
+    }
+    function placeFresh() {
+        for (const id of fresh) {
+            if (!pieces[id]) continue
+            const n = cellsFor(id)
+            add(id, n.w, n.h)
+        }
+        fresh = []
+        arrange()
+        save()
+    }
+    Timer { id: settle; interval: 900; onTriggered: root.placeFresh() }
     function add(id, w, h) {
         // 空きに入らなければ小さくしてみる。それでも無ければ隠しておく
-        const sizes = [[w, h], [2, 2], [2, 1], [1, 1]].filter(s => s[0] <= w && s[1] <= h)
+        const sizes = [[w, h], [Math.min(w, 2), Math.min(h, 2)], [Math.min(w, 2), 1], [1, 1]]
         for (const [sw, sh] of sizes) {
             const p = Core.firstFree(cells, items, sw, sh)
             if (p) {
@@ -101,7 +125,6 @@ ContainmentItem {
             item.visible = true
         }
         if (ready) load()
-        if (ready) save()
     }
     function removeApplet(applet) {
         const id = String(applet.id)
@@ -110,6 +133,7 @@ ContainmentItem {
         delete rest[id]
         pieces = rest
         items = items.filter(t => t.id !== id)
+        fresh = fresh.filter(i => i !== id)
         waiting = waiting.filter(t => t.id !== id)
         absent = absent.filter(t => t.id !== id)
         save()
