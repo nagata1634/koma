@@ -1,0 +1,26 @@
+# koma（コマ）
+
+デスクトップを**マス目**にして、決まった大きさのウィジェット（**駒**）をパズルのように並べるための、小さなプログラムの集まりです。KDE Plasma 6 向け。
+
+**試作の段階です。** 並べるための土台（デスクトップ）はまだありません。
+
+| フォルダ | 中身 | 状態 |
+|---|---|---|
+| `core/` | マス目の計算と、置き場の記録 | 試験あり |
+| `screens/` | どの画面を何番にするかの判定（画面は変えない） | 試験あり |
+| `weather/` | 気象庁の予報を読んで形をそろえる | 試験あり（通信あり） |
+| `catalog/`・`docs/` | [カタログ](https://nagata1634.github.io/koma/) | |
+
+- 駒の約束は [PIECES.md](PIECES.md)（5 つだけ）
+- 窓を同じマス目に寄せる [Half Snap](https://github.com/nagata1634/kwin-halfsnap)
+- 載せ方は [CONTRIBUTING.md](CONTRIBUTING.md)
+
+試験: `node core/test.js` / `cd screens && python3 test_roles.py`
+
+`weather/` の出典: 気象庁ホームページ。公式の API ではなく、予告なく変わることがあります。
+
+許諾: MIT。KDE の部品を使う土台を足すときは、その部分だけ GPL になることがあります。
+
+---
+
+**English (short):** Small programs for a desktop grid on KDE Plasma 6: fixed-size widgets ("pieces") placed like a puzzle. Early stage; the desktop itself is not here yet. The Japanese text is authoritative. A hobby project, so replies may be slow.

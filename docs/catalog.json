@@ -1,0 +1,14 @@
+[
+ {
+  "id": "halfsnap",
+  "type": "window",
+  "name": "Half Snap",
+  "name_ja": "半分寄せ",
+  "summary": "Keyboard snapping on the koma grid: full, half, half of the half",
+  "summary_ja": "キーで 全画面 → 半分 → さらに半分。境目は koma のマス目に揃う",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "repo": "https://github.com/nagata1634/kwin-halfsnap"
+ }
+]
