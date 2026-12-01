@@ -8,5 +8,5 @@ RUN dnf -y install --setopt=install_weak_deps=False \
 # 権限なしで動かすため、KWin の優先権（cap_sys_nice）を外す
 RUN setcap -r /usr/bin/kwin_wayland
 USER dev
-ENV LANG=ja_JP.UTF-8
+ENV LANG=ja_JP.UTF-8 TZ=Asia/Tokyo
 WORKDIR /home/dev

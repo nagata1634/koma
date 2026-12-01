@@ -12,6 +12,14 @@ git clone https://github.com/nagata1634/koma && cd koma
 ```
 QML を直して、もう一度 `try` するだけです。組み立て（コンパイル）は要りません。土台の改造も、`core/` だけ取り出して別の物を作るのも自由です（MIT）。
 
+### 自分のデスクトップを汚さずに試す（Podman）
+```sh
+podman build -t koma-dev dev                                   # 初回だけ（約 700MB の取得）
+dev/run ./koma check template                                  # qmllint つきの検査
+GPU=1 dev/run dev/shot template 512 256 dev/out/a.png          # 画面を出さずに画像にする
+```
+中で別の Plasma が動きます。渡すのはこのフォルダ（と隣の kwin-halfsnap）だけで、通信は切ってあります。`GPU=1` は描画装置だけを渡します（KWin が使います）。
+
 - [PIECES.md](PIECES.md) の 5 つは相談の出発点で、守らないと載せない、というものではありません
 - 言語も道具も自由です。大きさに応じた出し方も作者が決めます
 

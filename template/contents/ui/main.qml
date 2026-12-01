@@ -31,6 +31,7 @@ PlasmoidItem {
                 visible: parent.parent.roomy
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.formatDate(root.now, Qt.locale(), Locale.LongFormat)
+                font.pixelSize: Math.max(Kirigami.Theme.defaultFont.pixelSize, Math.min(root.height / 14, root.width / 18))
                 elide: Text.ElideRight
             }
         }
