@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 nagata1634
+# SPDX-License-Identifier: MIT
 import itertools, random
 from roles import decide, usable
 def o(name, x, tall=False, **k):

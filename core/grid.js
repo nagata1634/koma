@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 nagata1634
+// SPDX-License-Identifier: MIT
 // マス目の計算だけ。画面・窓・ウィジェットのことは知らない。入れ物は {x, y, width, height}。
 // 端数は最初に捨てる（KWin は 1969.23、Plasma は 1969 と答えるため）。
 

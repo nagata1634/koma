@@ -8,7 +8,7 @@
 |---|---|---|
 | `core/` | マス目の計算と、置き場の記録 | 試験あり |
 | `screens/` | どの画面を何番にするかの判定（画面は変えない） | 試験あり |
-| `weather/` | 気象庁の予報を読んで形をそろえる | 試験あり（通信あり） |
+| `weather/` | 世界の天気を読んで形をそろえる（[取得元](weather/README.md)） | 試験あり（通信あり） |
 | `catalog/`・`docs/` | [カタログ](https://nagata1634.github.io/koma/) | |
 
 - 駒の約束は [PIECES.md](PIECES.md)（5 つだけ）
@@ -16,8 +16,6 @@
 - 載せ方は [CONTRIBUTING.md](CONTRIBUTING.md)
 
 試験: `node core/test.js` / `cd screens && python3 test_roles.py`
-
-`weather/` の出典: 気象庁ホームページ。公式の API ではなく、予告なく変わることがあります。
 
 許諾: MIT。KDE の部品を使う土台を足すときは、その部分だけ GPL になることがあります。
 

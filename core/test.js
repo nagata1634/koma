@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 nagata1634
+// SPDX-License-Identifier: MIT
 const fs=require('fs'),assert=require('assert');const src=fs.readFileSync(__dirname+'/grid.js','utf8');
 const {area,grid,rect,cellAt,free,firstFree}=new Function(src+';return{area,grid,rect,cellAt,free,firstFree}')();
 // 端数が違っても同じ答え

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 nagata1634
+// SPDX-License-Identifier: MIT
 // 置き場の記録。1 枚の画面ぶん = {cols, rows, items: [{id, col, row, w, h}]}。画素は持たない。大きさの名前も持たない。
 
 /** 文字から読む。壊れていれば null（呼ぶ側は前の控えを使う。空で上書きしない） */

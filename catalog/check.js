@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 nagata1634
+// SPDX-License-Identifier: MIT
 // catalog/*.json を確かめて docs/catalog.json にまとめる。使い方: node catalog/check.js
 const fs = require('fs'), path = require('path');
 const dir = __dirname, out = [], errors = [];

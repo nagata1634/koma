@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 nagata1634
+# SPDX-License-Identifier: MIT
 """どの画面を何番にするかを決める（判定だけ。画面は変えない）。
   roles.py            今の構成での判定を出す（何も変えない）
   roles.py save       ウィジェットの画面（今の番号 1、1 枚なら番号 0）を覚える
@@ -9,7 +11,7 @@ import os
 import subprocess
 import sys
 
-SAVED = os.path.expanduser("~/.config/koma/screens.json")
+SAVED = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "koma", "screens.json")
 INTERNAL = ("eDP", "LVDS", "DSI")
 MAX = 10
 

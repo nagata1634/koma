@@ -8,4 +8,20 @@
 
 書いていない大きさに置かれることもある。そのときも壊れないようにする。約束はこれだけ。
 
+## Linux の作法（おすすめ。守らなくても載せられます）
+
+独自の決まりは作らず、Linux に元からある決まりに合わせます。
+
+| こと | 合わせる先 |
+|---|---|
+| 設定・控え・データの置き場 | XDG Base Directory（`$XDG_CONFIG_HOME`・`$XDG_CACHE_HOME`・`$XDG_DATA_HOME`）。Plasma のウィジェットの設定は KConfig |
+| パスワードや鍵 | Secret Service（KWallet・GNOME キーリング）。設定ファイルに書かない |
+| 現在地 | デスクトップの位置情報の許可（GeoClue / xdg-desktop-portal）。外へ送るときは丸める |
+| 通知・外部リンク | デスクトップ通知、`xdg-open` |
+| 部品の名前 | 逆ドメイン（`io.github.<名前>.<駒>`） |
+| 翻訳 | gettext（`.po`）。元の言葉は何語でもよい |
+| 許諾の書き方 | SPDX（`SPDX-License-Identifier: MIT`）を各ファイルの先頭に |
+| 入れる場所 | 利用者の場所（`kpackagetool6`）だけ。`/etc`・`/usr`・管理者の権限を使わない |
+| 大きさ | 1 つのことを、小さく |
+
 許諾: この文書とひな形は MIT。
