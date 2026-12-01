@@ -17,6 +17,7 @@ ContainmentItem {
     property bool ready: false
     property var items: []    // いまの並び [{id, col, row, w, h}]
     property var waiting: []  // 入りきらない駒（消さずに隠しておく）
+    property var absent: []   // 記録にあるが今は開かれていない駒（外れたウィジェットが戻ったときのため、置き場を残す）
     property var pieces: ({}) // id → Piece
     property string broken: "" // 読めなかった記録があるとき
 
@@ -44,6 +45,7 @@ ContainmentItem {
         }
         const ids = piecesIds()
         const result = Core.carry(known.filter(t => ids.includes(t.id)), cells)
+        absent = known.filter(t => !ids.includes(t.id))
         items = result.items
         waiting = result.out
         ids.filter(id => !items.some(t => t.id === id) && !waiting.some(t => t.id === id)).forEach(id => add(id, 2, 2))
@@ -72,7 +74,7 @@ ContainmentItem {
     function save() {
         const all = screens()
         if (!all || !cells) return // 読めない記録を空で上書きしない
-        const text = Core.writeLayout(Object.assign({}, all, { [shape]: { cols: cells.cols, rows: cells.rows, items: items.concat(waiting) } }))
+        const text = Core.writeLayout(Object.assign({}, all, { [shape]: { cols: cells.cols, rows: cells.rows, items: items.concat(waiting, absent) } }))
         if (text === Plasmoid.configuration.layout) return
         if (Core.readLayout(Plasmoid.configuration.layout)) Plasmoid.configuration.layoutBackup = Plasmoid.configuration.layout
         Plasmoid.configuration.layout = text
@@ -109,6 +111,7 @@ ContainmentItem {
         pieces = rest
         items = items.filter(t => t.id !== id)
         waiting = waiting.filter(t => t.id !== id)
+        absent = absent.filter(t => t.id !== id)
         save()
     }
 

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // 駒 1 つの入れ物。半透明の板の上に駒を載せ、並べ替え中だけ、つかんで動かす・右下で大きさを変える。
 import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import "code/core.js" as Core
 
@@ -12,6 +14,11 @@ Item {
     required property var applet
     property alias holder: holder
     property bool held: false
+    readonly property real minScale: 0.4 // これより小さくすると読めない。足りない分は切れる
+    readonly property bool failed: !holder.content || holder.content.errorInformation !== undefined
+    readonly property alias fitScale: holder.fitScale
+    // 背景は要らないと言うウィジェット（時計など）には板を敷かない
+    readonly property bool plain: (applet.effectiveBackgroundHints & (PlasmaCore.Types.StandardBackground | PlasmaCore.Types.TranslucentBackground)) === 0
 
     function put(r) { x = r.x; y = r.y; width = r.width; height = r.height }
     function mine() { return base.items.find(t => t.id === pieceId) }
@@ -22,23 +29,51 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 12
-        color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.72)
+        visible: !piece.plain || piece.failed || piece.base.editing
+        color: Qt.alpha(Kirigami.Theme.backgroundColor, piece.plain && !piece.failed ? 0.3 : 0.72)
     }
+    // どのウィジェットもマス目の大きさに入れる。それより小さくできない作りなら、中身ごと縮める
     Item {
-        id: holder
+        id: frame
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
         clip: true
+        visible: !piece.failed
+        Item {
+            id: holder
+            readonly property Item content: children.length ? children[0] : null
+            readonly property real needWidth: content ? Math.max(0, content.Layout.minimumWidth) : 0
+            readonly property real needHeight: content ? Math.max(0, content.Layout.minimumHeight) : 0
+            // 中身の最小の大きさは、置いた大きさで変わることがある。縮める割合は落ち着いてから 1 回だけ決め直す
+            property real fitScale: 1
+            function refit() {
+                const w = needWidth > frame.width + 1 ? frame.width / needWidth : 1
+                const h = needHeight > frame.height + 1 ? frame.height / needHeight : 1
+                fitScale = Math.max(piece.minScale, Math.min(1, w, h))
+            }
+            onNeedWidthChanged: Qt.callLater(refit)
+            onNeedHeightChanged: Qt.callLater(refit)
+            onContentChanged: Qt.callLater(refit)
+            Connections {
+                target: frame
+                function onWidthChanged() { Qt.callLater(holder.refit) }
+                function onHeightChanged() { Qt.callLater(holder.refit) }
+            }
+            width: frame.width / fitScale
+            height: frame.height / fitScale
+            scale: fitScale
+            transformOrigin: Item.TopLeft
+        }
     }
     // 駒が読み込めなかったら、この 1 枚だけに出す
     Text {
         anchors.centerIn: parent
         width: parent.width - 16
-        visible: !holder.children.length
+        visible: piece.failed
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
         color: Kirigami.Theme.negativeTextColor
-        text: i18n("この駒を開けません")
+        text: i18n("この駒を開けません") + "\n" + piece.applet.pluginName
     }
 
     MouseArea {
