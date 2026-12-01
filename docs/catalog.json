@@ -30,6 +30,24 @@
   "repo": "https://github.com/nagata1634/kwin-halfsnap"
  },
  {
+  "id": "koma-rss",
+  "type": "piece",
+  "name": "Koma RSS",
+  "name_ja": "コマの見出し",
+  "summary": "Headlines from the feeds you add yourself (RSS/Atom)",
+  "summary_ja": "自分で入れた配信（RSS・Atom）の見出し。流すだけ",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+   "2x1",
+   "4x2",
+   "2x4",
+   "4x4"
+  ],
+  "repo": "https://github.com/nagata1634/koma"
+ },
+ {
   "id": "koma-weather",
   "type": "piece",
   "name": "Koma Weather",
