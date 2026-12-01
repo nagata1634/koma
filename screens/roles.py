@@ -4,7 +4,7 @@
 """どの画面を何番にするかを決める（判定だけ。画面は変えない）。
   roles.py            今の構成での判定を出す（何も変えない）
   roles.py save       ウィジェットの画面（今の番号 1、1 枚なら番号 0）を覚える
-番号 0＝主画面、番号 1＝ウィジェット。名前と向きで覚える（外付け 2 枚は EDID が同じで見分けられないため）。
+番号 0＝主画面、番号 1＝ウィジェット。向きと名前で覚える（外付け 2 枚は EDID が同じで、名前は抜き差しで変わるため、向きが先）。
 """
 import json
 import os
@@ -38,11 +38,15 @@ def decide(outputs, saved):
         return {"action": "order", "order": [use[0]["name"]], "why": "1 枚だけ", "single": True}
     if not saved:
         return {"action": "none", "order": [], "why": "ウィジェットの画面をまだ覚えていない（save）"}
+    # 外付けの名前（DP-7 など）は抜き差しで変わる。外付けは向きで探し、同じ向きが何枚もあるときだけ名前で選ぶ
     home = None
-    if saved:
+    if is_internal(saved):
         home = next((o for o in use if o["name"] == saved["name"]), None)
-        if home and is_tall(home) != saved["tall"]:
-            return {"action": "hold", "order": [], "why": f"{saved['name']} の向きが覚えたものと違う。入れ替わったかもしれない"}
+    else:
+        same = [o for o in use if not is_internal(o) and is_tall(o) == saved["tall"]]
+        home = same[0] if len(same) == 1 else next((o for o in same if o["name"] == saved["name"]), None)
+        if not home and len(same) > 1:
+            return {"action": "hold", "order": [], "why": "同じ向きの外付けが何枚もあり、名前も変わっていて見分けられない"}
     why = "覚えた画面"
     if not home:
         # 固定先がつながっていない: 本体 → 左の外付け。主画面にする 1 枚は残す
