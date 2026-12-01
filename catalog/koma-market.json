@@ -1,0 +1,18 @@
+{
+  "id": "koma-market",
+  "type": "piece",
+  "name": "Koma Market",
+  "name_ja": "コマの市況",
+  "summary": "Exchange rates without a key; closing values of world indices with your own key. Values only",
+  "summary_ja": "為替（鍵なし）と、自分の鍵で世界の指数の終値。値だけ",
+  "author": "nagata1634",
+  "license": "MIT",
+  "status": "early",
+  "sizes": [
+    "2x1",
+    "2x2",
+    "4x2",
+    "4x4"
+  ],
+  "repo": "https://github.com/nagata1634/koma"
+}
