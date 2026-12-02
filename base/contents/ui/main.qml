@@ -55,6 +55,7 @@ ContainmentItem {
         absent = known.filter(t => !ids.includes(t.id))
         items = result.items
         waiting = result.out
+        normalize()
         arrange()
         // 記録に無い駒は、中身の大きさが決まるのを少し待ってから置く
         fresh = ids.filter(id => !items.some(t => t.id === id) && !waiting.some(t => t.id === id))
@@ -62,28 +63,41 @@ ContainmentItem {
         for (const id of fresh) pieces[id].put({ x: work.x, y: work.y, width: 6 * cells.cell, height: 6 * cells.cell })
         if (fresh.length) settle.restart()
     }
-    /** 中身の大きさから、ちょうどよいマス数を決める。分からなければ 2×2 */
+    /** 前の記録にある、7 種（駒が使えるもの）以外の大きさを、一番近い種類に直す（入らなければ今のまま） */
+    function normalize() {
+        let changed = false
+        for (const t of items.slice()) {
+            const n = Core.nearestSize(t.w, t.h, cells.cols, cells.rows, pieces[t.id] ? pieces[t.id].allowed() : null)
+            if (n.w === t.w && n.h === t.h) continue
+            const next = Arrange.change(cells, items, t.id, Math.min(t.col, cells.cols - n.w), Math.min(t.row, cells.rows - n.h), n.w, n.h)
+            if (next) { items = next; changed = true }
+        }
+        if (changed) Qt.callLater(save)
+    }
+    /** 中身の大きさから、一番近い種類（7 種のうち駒が使えるもの）を決める */
     function cellsFor(id) {
         const want = pieces[id].wanted()
         const gap = Plasmoid.configuration.gap
         // 少し足りないだけなら、縮めて収める方がすき間ができない（4 分の 1 マスまで）
         const count = (size, limit) => size > 0 ? Math.max(1, Math.min(limit, Math.ceil((size + gap) / cells.cell - 0.25))) : Math.min(2, limit)
-        return { w: count(want.width, Math.min(6, cells.cols)), h: count(want.height, Math.min(6, cells.rows)) }
+        // 大きさは 7 種（最小 1×1・小 2×2・中 4×2・大 4×4・横長 6×2・縦長 2×4・最大 6×4）のうち、駒が使えるものだけ
+        return Core.nearestSize(count(want.width, Math.min(6, cells.cols)), count(want.height, Math.min(6, cells.rows)), cells.cols, cells.rows, pieces[id].allowed())
     }
     function placeFresh() {
         for (const id of fresh) {
             if (!pieces[id]) continue
             const n = cellsFor(id)
-            add(id, n.w, n.h)
+            add(id, n.w, n.h, pieces[id].allowed())
         }
         fresh = []
         arrange()
         save()
     }
     Timer { id: settle; interval: 900; onTriggered: root.placeFresh() }
-    function add(id, w, h) {
-        // 空きに入らなければ小さくしてみる。それでも無ければ隠しておく
-        const sizes = [[w, h], [Math.min(w, 2), Math.min(h, 2)], [Math.min(w, 2), 1], [1, 1]]
+    function add(id, w, h, allowed) {
+        // 空きに入らなければ、駒が使える一番小さい大きさにしてみる。それでも無ければ隠しておく
+        const small = Core.nearestSize(1, 1, cells.cols, cells.rows, allowed) // 駒が使える一番小さい大きさ
+        const sizes = [[w, h], [small.w, small.h]]
         for (const [sw, sh] of sizes) {
             const p = Core.firstFree(cells, items, sw, sh)
             if (p) {
@@ -104,7 +118,7 @@ ContainmentItem {
     function save() {
         const all = screens()
         if (!all || !cells) return // 読めない記録を空で上書きしない
-        const text = Core.writeLayout(Object.assign({}, all, { [shape]: { cols: cells.cols, rows: cells.rows, items: items.concat(waiting, absent) } }))
+        const text = Core.writeLayout(Core.share(all, shape, cells.cols, cells.rows, items.concat(waiting, absent)))
         if (text === Plasmoid.configuration.layout) return
         if (Core.readLayout(Plasmoid.configuration.layout)) Plasmoid.configuration.layoutBackup = Plasmoid.configuration.layout
         Plasmoid.configuration.layout = text
@@ -194,6 +208,19 @@ ContainmentItem {
             text: root.broken || (root.waiting.length && root.editing ? i18n("入りきらない駒 %1 個", root.waiting.length) : "")
             color: Kirigami.Theme.negativeTextColor
         }
+    }
+    // 駒が 1 つも無いときの案内（編集モードの間だけ。ふだんは何も出さない）
+    Text {
+        visible: root.editing && root.piecesIds().length === 0
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 640)
+        wrapMode: Text.Wrap
+        horizontalAlignment: Text.AlignHCenter
+        font.pixelSize: Kirigami.Units.gridUnit * 1.2
+        color: Kirigami.Theme.textColor
+        style: Text.Outline
+        styleColor: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
+        text: i18n("「ウィジェットを追加」から、置きたいものをここへドラッグしてください。マス目に合わせて並びます")
     }
     Component {
         id: pieceComponent

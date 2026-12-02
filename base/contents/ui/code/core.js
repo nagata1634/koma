@@ -51,6 +51,50 @@ function firstFree(g, items, w, h) {
             if (free(g, items, col, row, w, h)) return { col: col, row: row };
     return null;
 }
+
+/** 駒の大きさは 7 種だけ（自由な大きさは認めない。崩れを減らすため。2026-12-02 本人） */
+var SIZES = [
+    { name: "tiny", w: 1, h: 1 },
+    { name: "small", w: 2, h: 2 },
+    { name: "medium", w: 4, h: 2 },
+    { name: "large", w: 4, h: 4 },
+    { name: "wide", w: 6, h: 2 },
+    { name: "tall", w: 2, h: 4 },
+    { name: "huge", w: 6, h: 4 }
+];
+
+/**
+ * w×h マスに一番近い種類。画面に入り、駒が使えると言った大きさ（allowed: ["4x2", …]。無ければ全部）だけから選ぶ。
+ * 同じ近さなら小さい方。選べるものが無ければ、画面に入る一番小さい種類
+ */
+function nearestSize(w, h, cols, rows, allowed) {
+    var ok = function (s) { return !allowed || !allowed.length || allowed.indexOf(s.w + "x" + s.h) >= 0; };
+    var best = null;
+    SIZES.forEach(function (s) {
+        if (s.w > cols || s.h > rows || !ok(s)) return;
+        var d = Math.abs(s.w - w) + Math.abs(s.h - h), area = s.w * s.h;
+        if (!best || d < best.d || (d === best.d && area < best.area)) best = { name: s.name, w: s.w, h: s.h, d: d, area: area };
+    });
+    if (best) return { name: best.name, w: best.w, h: best.h };
+    return allowed && allowed.length ? nearestSize(w, h, cols, rows, null) : { name: "tiny", w: 1, h: 1 };
+}
+
+/** 7 種の名前に当たる "WxH" だけを残す（駒の情報ファイルの X-Koma.sizes を読むとき） */
+function knownSizes(list) {
+    return (list || []).filter(function (x) { return SIZES.some(function (s) { return s.w + "x" + s.h === x; }); });
+}
+
+/** 駒の中から、自分の箱の大きさ（px）でどの種類か見分ける。縦横の比と、正方形なら広さで */
+function sizeName(width, height) {
+    if (!(width > 0 && height > 0)) return "small";
+    var r = width / height;
+    if (r >= 2.6) return "wide";
+    if (r >= 1.8) return "medium";
+    if (r >= 1.25) return "huge";
+    if (r <= 0.75) return "tall";
+    var m = Math.min(width, height);
+    return m < 165 ? "tiny" : m < 350 ? "small" : "large";
+}
 // SPDX-FileCopyrightText: 2026 nagata1634
 // SPDX-License-Identifier: MIT
 // 置き場の記録。1 枚の画面ぶん = {cols, rows, items: [{id, col, row, w, h}]}。画素は持たない。大きさの名前も持たない。
@@ -75,6 +119,23 @@ function readLayout(text) {
 
 function writeLayout(screens) {
     return JSON.stringify({ version: 1, screens: screens });
+}
+
+/**
+ * 並べ直した形を、列の数が同じで全部が入る別の形にも写す（起動のたびに行の数が 1 つずれても、
+ * 前の並びが残る。2026-12-02 縦画面で 9x16 で並べた物が、再起動後の 9x15 で古い並びに戻った）
+ */
+function share(screens, shape, cols, rows, items) {
+    var out = {};
+    for (var name in screens) out[name] = screens[name];
+    out[shape] = { cols: cols, rows: rows, items: items };
+    for (var other in out) {
+        var s = out[other];
+        if (other === shape || s.cols !== cols) continue;
+        if (items.every(function (t) { return t.row + t.h <= s.rows; }))
+            out[other] = { cols: s.cols, rows: s.rows, items: items.map(function (t) { return { id: t.id, col: t.col, row: t.row, w: t.w, h: t.h }; }) };
+    }
+    return out;
 }
 
 /** 別のマス目へ引き継ぐ。入る物はそのままの場所、ほかは大きい順に左上の空きへ。入らない物は out に返す（消さない） */

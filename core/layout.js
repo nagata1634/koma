@@ -24,6 +24,23 @@ function writeLayout(screens) {
     return JSON.stringify({ version: 1, screens: screens });
 }
 
+/**
+ * 並べ直した形を、列の数が同じで全部が入る別の形にも写す（起動のたびに行の数が 1 つずれても、
+ * 前の並びが残る。2026-12-02 縦画面で 9x16 で並べた物が、再起動後の 9x15 で古い並びに戻った）
+ */
+function share(screens, shape, cols, rows, items) {
+    var out = {};
+    for (var name in screens) out[name] = screens[name];
+    out[shape] = { cols: cols, rows: rows, items: items };
+    for (var other in out) {
+        var s = out[other];
+        if (other === shape || s.cols !== cols) continue;
+        if (items.every(function (t) { return t.row + t.h <= s.rows; }))
+            out[other] = { cols: s.cols, rows: s.rows, items: items.map(function (t) { return { id: t.id, col: t.col, row: t.row, w: t.w, h: t.h }; }) };
+    }
+    return out;
+}
+
 /** 別のマス目へ引き継ぐ。入る物はそのままの場所、ほかは大きい順に左上の空きへ。入らない物は out に返す（消さない） */
 function carry(items, g) {
     var kept = [], rest = [], out = [];
