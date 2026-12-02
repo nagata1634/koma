@@ -37,3 +37,10 @@ console.log("大きさの試験 合格")
 // 行の数だけ違う形にも写す。入らない形・列の違う形には写さない
 {const it=[{id:'a',col:0,row:10,w:4,h:4}],sc={'9x15':{cols:9,rows:15,items:[]},'9x13':{cols:9,rows:13,items:[]},'8x16':{cols:8,rows:16,items:[]}};
  const r=L.share(sc,'9x16',9,16,it);assert.deepEqual(r['9x15'].items,it);assert.deepEqual(r['9x13'].items,[]);assert.deepEqual(r['8x16'].items,[]);assert.deepEqual(r['9x16'].items,it);assert.deepEqual(sc['9x15'].items,[]);console.log('share ok')}
+
+// 決めた数に従う。大きさのずれは 3 まで同じ画面。合わなければ自動
+{const G=new Function(fs.readFileSync(__dirname+'/grid.js','utf8')+';return{grid,fixedOf}')();
+ const f=G.fixedOf('1969x1108=16x8, 1108x1969=9x16',1107,1969);assert.deepEqual(f,{cols:9,rows:16});
+ assert.equal(G.fixedOf('1108x1969=9x16',1440,2560),null);assert.equal(G.fixedOf('壊れた',1,1),null);assert.equal(G.fixedOf('',1,1),null);
+ for(const h of [1896,1910,1930]){const g=G.grid({x:0,y:0,width:1107,height:h},f);assert.equal(g.cols,9);assert.equal(g.rows,16);assert.ok(g.cell*16<=h&&g.cell*9<=1107)}
+ assert.equal(G.grid({x:0,y:0,width:300,height:300},{cols:50,rows:50}).cell>=112,true);console.log('決めた数 ok')}

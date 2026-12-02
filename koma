@@ -6,12 +6,43 @@
 #   ./koma try <駒>              窓で試す（plasmoidviewer か plasmawindowed）
 #   ./koma add <駒>              自分の Plasma に入れる・入れ直す
 #   ./koma remove <駒>           外す
+#   ./koma grid                  画面ごとの大きさと、決めた列・行の数を見る
+#   ./koma grid 1108x1969=9x16 …  画面（全体の大きさ）ごとに列・行の数を決める（土台と半分寄せの両方に書く）
+#   ./koma grid auto             決めた数をやめて自動に戻す
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 die() { echo "koma: $*" >&2; exit 1; }
 id_of() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$1/metadata.json"; }
 
+grids_now() { kreadconfig6 --file kwinrc --group Script-halfsnap --key Grids; }
 case "${1:-}" in
+grid)
+  shift
+  if [ $# -eq 0 ]; then
+    echo "画面（全体の大きさ＝倍率をかけた後）:"
+    kscreen-doctor -j | python3 -I -c '
+import json, sys
+for o in json.load(sys.stdin)["outputs"]:
+    if o["enabled"]:
+        s = o["scale"]; print("  %-8s %dx%d" % (o["name"], round(o["size"]["width"] / s), round(o["size"]["height"] / s)))'
+    echo "決めた数: $(grids_now || true)"; [ -n "$(grids_now || true)" ] || echo "  （なし＝自動。例: $0 grid 1108x1969=9x16）"
+    exit
+  fi
+  if [ "$1" = auto ]; then spec=""; else
+    for x in "$@"; do [[ "$x" =~ ^[0-9]+x[0-9]+=[0-9]+x[0-9]+$ ]] || die "書き方は 幅x高さ=列x行（例 1108x1969=9x16）: $x"; done
+    spec="$(IFS=,; echo "$*" | sed 's/,/, /g')"
+  fi
+  # 土台（各画面の koma）。置き場の記録は形ごとなので、そのまま残る
+  out="$(qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+    var n = 0; desktops().forEach(function (d) { if (d.type !== 'io.github.nagata1634.koma') return;
+      d.currentConfigGroup = ['General']; d.writeConfig('grids', '$spec'); d.reloadConfig(); n++; }); print(n);")"
+  # 半分寄せ（入っていれば）。読み直しは入れ切りで（unload/start だと古い版が残る）
+  kwriteconfig6 --file kwinrc --group Script-halfsnap --key Grids "$spec"
+  if [ "$(kreadconfig6 --file kwinrc --group Plugins --key halfsnapEnabled)" = true ]; then
+    kwriteconfig6 --file kwinrc --group Plugins --key halfsnapEnabled false; qdbus-qt6 org.kde.KWin /KWin reconfigure
+    kwriteconfig6 --file kwinrc --group Plugins --key halfsnapEnabled true; qdbus-qt6 org.kde.KWin /KWin reconfigure
+  fi
+  echo "土台 ${out:-0} 枚と半分寄せに書きました: ${spec:-自動}" ;;
 new)
   name="${2:-}"; [[ "$name" =~ ^[a-z][a-z0-9-]{1,40}$ ]] || die "名前は小文字の英数字とハイフンで"
   dir="${3:-.}/$name"; [ ! -e "$dir" ] || die "$dir はもうあります"
@@ -36,8 +67,8 @@ if not k.get("Name"): bad.append("KPlugin.Name が無い")
 if not os.path.isfile(os.path.join(d, "contents/ui/main.qml")): bad.append("contents/ui/main.qml が無い")
 if not k.get("License"): tip.append("KPlugin.License を書くと、ほかの人が直しやすい")
 s = m.get("X-Koma", {}).get("sizes")
-if not s: tip.append('X-Koma.sizes（例 ["2x1"]）を書くと、向いた大きさで置ける')
-elif not (isinstance(s, list) and all(isinstance(x, str) and re.fullmatch(r"\d{1,2}x\d{1,2}", x) for x in s)): tip.append('X-Koma.sizes は "4x2" の形の並び')
+if not s: tip.append('X-Koma.sizes（例 ["2x2", "4x2"]）を書くと、使える大きさだけに吸い付く')
+elif not (isinstance(s, list) and all(isinstance(x, str) and x in ("1x1", "2x2", "4x2", "4x4", "6x2", "2x4", "6x4") for x in s)): tip.append('X-Koma.sizes は 7 種（1x1・2x2・4x2・4x4・6x2・2x4・6x4）から選ぶ')
 for x in tip: print("おすすめ", x)
 for x in bad: print("NG", x)
 sys.exit(1 if bad else 0)

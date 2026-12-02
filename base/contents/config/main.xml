@@ -6,6 +6,8 @@
     <entry name="layout" type="String"><default></default></entry>
     <!-- 前の控え（記録が壊れたときに使う） -->
     <entry name="layoutBackup" type="String"><default></default></entry>
+    <!-- 画面ごとに決めた列・行の数「1108x1969=9x16, 1969x1108=16x8」。空なら自動（koma grid で書く） -->
+    <entry name="grids" type="String"><default></default></entry>
     <entry name="gap" type="Int"><default>16</default></entry>
     <entry name="opacity" type="Int"><default>72</default></entry>
   </group>

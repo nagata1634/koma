@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // 土台: マス目に駒を並べる。計算は core、置き場は設定に記録する。駒には何も伝えない（大きさだけが決まる）。
 import QtQuick
+import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
@@ -12,7 +13,7 @@ ContainmentItem {
     id: root
 
     readonly property rect work: availableScreenRect
-    readonly property var cells: work.width > 0 ? Core.grid({ x: work.x, y: work.y, width: work.width, height: work.height }) : null
+    readonly property var cells: work.width > 0 ? Core.grid({ x: work.x, y: work.y, width: work.width, height: work.height }, Core.fixedOf(Plasmoid.configuration.grids, Screen.width, Screen.height)) : null
     readonly property string shape: cells ? cells.cols + "x" + cells.rows : ""
     readonly property bool editing: Plasmoid.containment.corona?.editMode ?? false
     readonly property real panelOpacity: Plasmoid.configuration.opacity / 100
