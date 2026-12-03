@@ -11,4 +11,5 @@ args=(--rm --cpus=4 --memory=6g --pids-limit=2000 --cap-drop=all --security-opt 
       -v "$here:/work/koma" -w /work/koma)
 [ -d "$here/../kwin-halfsnap" ] && args+=(-v "$(realpath "$here/../kwin-halfsnap"):/work/kwin-halfsnap")
 for d in "$here"/../koma-*/; do [ -f "$d/metadata.json" ] && args+=(-v "$(realpath "$d"):/work/$(basename "$d"):ro"); done  # 隣の駒のリポジトリ（読むだけ）
+for v in SETTLE EDIT; do [ -n "${!v:-}" ] && args+=(-e "$v=${!v}"); done  # 撮影の待ち時間・編集画面（ほかの環境変数は渡さない）
 exec podman run "${args[@]}" koma-dev "$@"

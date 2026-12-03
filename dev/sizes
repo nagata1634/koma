@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# コンテナの中で使う。駒を、使える大きさ（X-Koma.sizes）すべてで koma に並べて撮り、大きさごとの画像と一覧を作る
+#   dev/sizes <駒のフォルダ> <出力フォルダ> [各駒に設定を書く Plasma スクリプトの断片（変数 w が駒）]
+#   例: dev/sizes ../koma-weather out/weather dev/conf-weather.js
+# 出力: <出力>/<WxH>.png（駒だけ）と <出力>/sizes.png（全部に大きさの名前を付けた一覧）。1920x1080・1 マス 112px で撮る
+set -euo pipefail
+dir="$(realpath "$1")"; out="$(realpath -m "$2")"; conf="${3:+$(realpath "$3")}"
+mkdir -p "$out"
+id="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$dir/metadata.json")"
+sizes="$(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1])).get("X-Koma",{}).get("sizes",[])))' "$dir/metadata.json")"
+[ -n "$sizes" ] || { echo "X-Koma.sizes がありません" >&2; exit 1; }
+work="$(mktemp -d)"
+{ echo 'var d = desktops()[0];'
+  for s in $sizes; do echo "var w = d.addWidget('$id'); w.currentConfigGroup = ['General'];"; [ -n "$conf" ] && cat "$conf"; done
+  echo 'print("足した " + d.widgets().length);'; } > "$work/add.js"
+# 置き場を書き替える（大きい順に左上から詰める）。plasmashell を止めている間に設定ファイルを直す
+cat > "$work/place.py" <<'P'
+import json, os, re, sys
+conf, pid, sizes = os.environ["CONF"], sys.argv[1], sys.argv[2].split()
+text = open(conf).read()
+ids = re.findall(r"^\[Containments\]\[\d+\]\[Applets\]\[(\d+)\]\n(?:[^\[].*\n)*?plugin=" + re.escape(pid) + r"$", text, re.M)
+m = re.search(r"^layout=(.*)$", text, re.M)
+lay = json.loads(m.group(1).replace("\\\\", "\\")) if m else None
+shape = next(iter(lay["screens"])); cols, rows = lay["screens"][shape]["cols"], lay["screens"][shape]["rows"]
+want = sorted(((int(s.split("x")[0]), int(s.split("x")[1]), s) for s in sizes), key=lambda t: (-t[0] * t[1], -t[1]))
+used, items, where = set(), [], {}
+for (w, h, s), i in zip(want, ids):
+    spot = next(((r, c) for r in range(rows - h + 1) for c in range(cols - w + 1)
+                 if not any((r + y, c + x) in used for y in range(h) for x in range(w))), None)
+    if spot is None: sys.exit("入りきらない: " + s)
+    r, c = spot; used.update((r + y, c + x) for y in range(h) for x in range(w))
+    items.append({"id": i, "col": c, "row": r, "w": w, "h": h}); where[s] = (c, r, w, h)
+new = json.dumps({"version": 1, "screens": {shape: {"cols": cols, "rows": rows, "items": items}}}, separators=(",", ":"))
+text = re.sub(r"^layout=.*$", lambda _: "layout=" + new, text, flags=re.M)
+text = re.sub(r"^layoutBackup=.*$", lambda _: "layoutBackup=" + new, text, flags=re.M)
+open(conf, "w").write(text)
+json.dump({"shape": shape, "where": where}, open(os.environ["PLACED"], "w"))
+P
+PLACED="$work/placed.json" AFTER="python3 -I $work/place.py $id '$sizes'" SETTLE="${SETTLE:-30}" \
+  EXTRA="$dir" dev/desktop 1920 1080 "$work/desk.png" "$work/add.js"
+[ -s "$work/placed.json" ] || { echo "置けませんでした" >&2; exit 1; }
+cp "$work/desk.png" "$out/desktop.png"
+# 1 マス 112px、左上 (8,5)、すき間 16（1920x1080 と下のパネルのとき。koma の core/grid.js の決め方）
+python3 -I - "$work/placed.json" "$work/desk.png" "$out" <<'P'
+import json, os, subprocess, sys
+placed, desk, out = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
+cell, ox, oy, gap = 112, 8, 5, 16
+names = {"1x1": "1×1", "2x2": "2×2", "4x2": "4×2", "4x4": "4×4", "6x2": "6×2", "2x4": "2×4", "6x4": "6×4"}
+tiles = []
+for s, (c, r, w, h) in sorted(placed["where"].items(), key=lambda kv: (kv[1][2] * kv[1][3], kv[1][2])):
+    x, y = ox + c * cell + gap // 2 - 4, oy + r * cell + gap // 2 - 4
+    f = f"{out}/{s}.png"
+    subprocess.run(["magick", desk, "-crop", f"{w * cell - gap + 8}x{h * cell - gap + 8}+{x}+{y}", "+repage", f], check=True)
+    tiles.append((f, names.get(s, s)))
+# 一覧: 小さい順に 2 段に並べ、下に大きさの名前（中身に重ねない）
+bg, labelled = "#1d2024", []
+for f, n in tiles:
+    lf = f[:-4] + ".label.png"
+    subprocess.run(["magick", f, "-background", bg, "-gravity", "south", "-splice", "0x44",
+                    "-font", "Noto-Sans-CJK-JP-Bold", "-pointsize", "24", "-fill", "#e6e8eb",
+                    "-annotate", "+0+8", n, "-bordercolor", bg, "-border", "14", lf], check=True)
+    labelled.append(lf)
+widths = [int(subprocess.run(["magick", "identify", "-format", "%w", f], capture_output=True, text=True).stdout) for f in labelled]
+half, acc, cut = sum(widths) / 2, 0, len(labelled)
+for i, w in enumerate(widths):
+    acc += w
+    if acc >= half: cut = i + 1; break
+rows = [labelled[:cut], labelled[cut:]] if len(labelled) > 3 else [labelled]
+rowfiles = []
+for k, row in enumerate(r for r in rows if r):
+    rf = f"{out}/.row{k}.png"
+    subprocess.run(["magick", "-background", bg, "-gravity", "north", *row, "+append", rf], check=True); rowfiles.append(rf)
+subprocess.run(["magick", "-background", bg, "-gravity", "center", *rowfiles, "-append", "-bordercolor", bg, "-border", "10", f"{out}/sizes.png"], check=True)
+for f in labelled + rowfiles: os.remove(f)
+print("画像", out)
+P

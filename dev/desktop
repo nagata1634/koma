@@ -8,7 +8,7 @@ export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_DATA_HO
 [ -d base ] && kpackagetool6 -t Plasma/Applet -i base >/dev/null
 KOMA_AUTHOR=tester ./koma new dev-clock "$XDG_RUNTIME_DIR" >/dev/null && kpackagetool6 -t Plasma/Applet -i "$XDG_RUNTIME_DIR/dev-clock" >/dev/null
 for p in ../koma-*/ ${EXTRA:-}; do  # 隣の駒のリポジトリ（dev/run が渡す）
-   [ -f "$p/metadata.json" ] && kpackagetool6 -t Plasma/Applet -i "$p" >/dev/null; done
+   [ -f "$p/metadata.json" ] && { kpackagetool6 -t Plasma/Applet -i "$p" >/dev/null 2>&1 || true; }; done  # 同じ駒が 2 度並んでも止めない
 cat > "$XDG_RUNTIME_DIR/session.sh" <<S
 #!/bin/bash
 export QT_FORCE_STDERR_LOGGING=1
@@ -37,7 +37,7 @@ fi
 spectacle -b -n -f -o "$out" 2>>"$XDG_RUNTIME_DIR/log"
 S
 chmod +x "$XDG_RUNTIME_DIR/session.sh"
-timeout 120 dbus-run-session -- kwin_wayland --virtual --width "$w" --height "$h" --no-lockscreen --exit-with-session "$XDG_RUNTIME_DIR/session.sh" >"$XDG_RUNTIME_DIR/kwin" 2>&1 || true
+timeout $((120 + ${SETTLE:-4})) dbus-run-session -- kwin_wayland --virtual --width "$w" --height "$h" --no-lockscreen --exit-with-session "$XDG_RUNTIME_DIR/session.sh" >"$XDG_RUNTIME_DIR/kwin" 2>&1 || true
 grep -a 'KOMA' "$XDG_RUNTIME_DIR/log" | tail -12 | cut -c1-160 || true
 grep -a 'スクリプト' "$XDG_RUNTIME_DIR/kwin" || true
 [ -n "${DEBUG:-}" ] && tail -5 "$XDG_RUNTIME_DIR/act"
