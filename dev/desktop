@@ -7,7 +7,8 @@ w="$1"; h="$2"; out="$(realpath -m "$3")"; script="${4:+$(realpath "$4")}"
 export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
 [ -d base ] && kpackagetool6 -t Plasma/Applet -i base >/dev/null
 KOMA_AUTHOR=tester ./koma new dev-clock "$XDG_RUNTIME_DIR" >/dev/null && kpackagetool6 -t Plasma/Applet -i "$XDG_RUNTIME_DIR/dev-clock" >/dev/null
-for p in pieces/*/ ${EXTRA:-}; do [ -f "$p/metadata.json" ] && kpackagetool6 -t Plasma/Applet -i "$p" >/dev/null; done
+for p in ../koma-*/ ${EXTRA:-}; do  # 隣の駒のリポジトリ（dev/run が渡す）
+   [ -f "$p/metadata.json" ] && kpackagetool6 -t Plasma/Applet -i "$p" >/dev/null; done
 cat > "$XDG_RUNTIME_DIR/session.sh" <<S
 #!/bin/bash
 export QT_FORCE_STDERR_LOGGING=1

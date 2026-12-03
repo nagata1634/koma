@@ -9,7 +9,10 @@ git clone https://github.com/nagata1634/koma && cd koma
 ./koma new my-clock ~/src     # ひな形（動く時計）
 ./koma try ~/src/my-clock     # 窓で試す
 ./koma check ~/src/my-clock   # 壊れていないか見る
+./koma core ~/src/my-clock    # koma を新しくしたら、マス目の計算（sizeName など）を写し直す
+./koma pack ~/src/my-clock    # KDE Store・GitHub Releases に出す .plasmoid
 ```
+駒は**自分のリポジトリ**に置きます（Vim の拡張と同じ。koma に送る必要はありません）。見本は [koma-weather](https://github.com/nagata1634/koma-weather) などの 4 つで、`build.sh` と自動試験の形をそのまま真似できます。
 QML を直して、もう一度 `try` するだけです。組み立て（コンパイル）は要りません。土台の改造も、`core/` だけ取り出して別の物を作るのも自由です（MIT）。
 
 ### 自分のデスクトップを汚さずに試す（Podman）
@@ -28,4 +31,4 @@ GPU=1 dev/run dev/shot template 512 256 dev/out/a.png          # 画面を出さ
 
 個人の趣味なので、返事は遅いことがあります。
 
-**English:** No code needed for ideas (open an issue). To make a piece: `./koma new`, edit the QML, `./koma try`. Fork freely (MIT). List it by adding one `catalog/<id>.json`.
+**English:** No code needed for ideas (open an issue). To make a piece: `./koma new`, edit the QML, `./koma try`; `./koma pack` for the store. Keep it in your own repository (examples: koma-weather, koma-health, koma-market, koma-rss). Fork freely (MIT). List it by adding one `catalog/<id>.json`.

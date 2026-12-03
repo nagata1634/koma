@@ -11,10 +11,11 @@ that fails before the change.
 
 | Part | Role |
 |---|---|
-| `core/grid.js` | Grid math, the seven sizes. Pure JavaScript, no Qt. Copied into `base/` and every piece by the build scripts; Half Snap builds it in too |
+| `core/grid.js` | Grid math, the seven sizes. Pure JavaScript, no Qt. Copied into `base/` by `base/build.sh` and into a piece by `./koma core`; Half Snap builds it in too |
 | `core/layout.js` | Reading, writing and carrying over the saved layout |
 | `base/` | The desktop (containment `io.github.nagata1634.koma`). Places widgets; tells them nothing except their size |
-| `pieces/*` | Widgets that follow PIECES.md. Each works on a normal Plasma desktop too |
+| pieces | Widgets that follow PIECES.md, each in its own repository (ours: `koma-weather`, `koma-health`, `koma-market`, `koma-rss`). Each works on a normal Plasma desktop too |
+| `koma` | Tool for piece authors: `new`, `try`, `check`, `core` (copy the grid math), `pack` (the .plasmoid), `add`, `remove`, `grid` |
 
 ## Grid
 

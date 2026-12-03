@@ -7,12 +7,15 @@
   "summary_ja": "為替（鍵なし）と、自分の鍵で世界の指数の終値。値だけ",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-    "2x1",
-    "2x2",
     "4x2",
-    "4x4"
+    "1x1",
+    "2x2",
+    "4x4",
+    "6x2",
+    "2x4",
+    "6x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-market"
 }

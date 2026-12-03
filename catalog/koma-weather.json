@@ -7,13 +7,15 @@
   "summary_ja": "大きさごとに主役が変わる天気。世界中、登録なし",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-    "2x1",
     "4x2",
-    "2x4",
+    "1x1",
+    "2x2",
     "4x4",
+    "6x2",
+    "2x4",
     "6x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-weather"
 }

@@ -3,6 +3,8 @@
 # 駒を作る小さな道具。
 #   ./koma new <名前> [置き場]   ひな形から駒を作る（例 ./koma new my-clock ~/src）
 #   ./koma check <駒>            壊れていないか見る
+#   ./koma core <駒> [--check]   マス目の計算（core/grid.js）を駒の contents/ui/code/core.js に写す（sizeName が使える）
+#   ./koma pack <駒> [置き場]    KDE Store・GitHub Releases に出す .plasmoid を作る（metadata.json と contents だけ）
 #   ./koma try <駒>              窓で試す（plasmoidviewer か plasmawindowed）
 #   ./koma add <駒>              自分の Plasma に入れる・入れ直す
 #   ./koma remove <駒>           外す
@@ -49,7 +51,31 @@ new)
   who="${KOMA_AUTHOR:-$(id -un)}"; who="$(printf %s "$who" | tr -cd 'A-Za-z0-9_')"
   mkdir -p "$(dirname "$dir")"; cp -r "$here/template" "$dir"
   sed -i "s/@ID@/io.github.${who:-me}.${name//-/}/; s/@NAME@/$name/" "$dir/metadata.json"
+  "$0" core "$dir" >/dev/null
   echo "$dir を作りました。次は: $0 try $dir" ;;
+core)
+  dir="${2:?駒の場所}"; [ -f "$dir/metadata.json" ] || die "metadata.json がありません"
+  to="$dir/contents/ui/code/core.js"
+  new="$(printf '.pragma library\n// koma の core/grid.js の写し（./koma core が作る。直すのは koma 側）\n'; cat "$here/core/grid.js")"
+  if [ "${3:-}" = --check ]; then [ "$new" = "$(cat "$to" 2>/dev/null)" ] && echo "写しは最新" || die "写しが古い: $to（./koma core $dir）"; exit; fi
+  mkdir -p "$(dirname "$to")"; printf '%s\n' "$new" > "$to"; echo "$to に写しました" ;;
+pack)
+  dir="${2:?駒の場所}"; [ -f "$dir/metadata.json" ] || die "metadata.json がありません"
+  out="$(realpath -m "${3:-$dir/dist}")"; mkdir -p "$out"
+  read -r name ver < <(python3 -I -c 'import json,sys;k=json.load(open(sys.argv[1]))["KPlugin"];print(k["Id"].split(".")[-1],k.get("Version","0"))' "$dir/metadata.json")
+  f="$out/$(basename "$(realpath "$dir")")-$ver.plasmoid"; rm -f "$f"
+  python3 -I - "$dir" "$f" <<'P'
+import os, sys, zipfile
+d, f = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED) as z:
+    z.write(os.path.join(d, "metadata.json"), "metadata.json")
+    for root, dirs, files in os.walk(os.path.join(d, "contents")):
+        dirs[:] = sorted(x for x in dirs if x != "__pycache__")
+        for n in sorted(files):
+            if not n.endswith(".pyc"):
+                p = os.path.join(root, n); z.write(p, os.path.relpath(p, d))
+P
+  echo "$f" ;;
 check)
   dir="${2:?駒の場所}"; [ -f "$dir/metadata.json" ] || die "metadata.json がありません"
   python3 -I - "$dir" <<'P'

@@ -38,13 +38,15 @@
   "summary_ja": "バッテリーと CPU の温度。手元で読むだけ",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-   "2x1",
    "2x2",
-   "4x2"
+   "1x1",
+   "4x2",
+   "6x2",
+   "2x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-health"
  },
  {
   "id": "koma-market",
@@ -55,14 +57,17 @@
   "summary_ja": "為替（鍵なし）と、自分の鍵で世界の指数の終値。値だけ",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-   "2x1",
-   "2x2",
    "4x2",
-   "4x4"
+   "1x1",
+   "2x2",
+   "4x4",
+   "6x2",
+   "2x4",
+   "6x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-market"
  },
  {
   "id": "koma-rss",
@@ -73,14 +78,16 @@
   "summary_ja": "自分で入れた配信（RSS・Atom）の見出し。流すだけ",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-   "2x1",
    "4x2",
+   "2x2",
+   "4x4",
+   "6x2",
    "2x4",
-   "4x4"
+   "6x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-rss"
  },
  {
   "id": "koma-weather",
@@ -91,15 +98,17 @@
   "summary_ja": "大きさごとに主役が変わる天気。世界中、登録なし",
   "author": "nagata1634",
   "license": "MIT",
-  "status": "early",
+  "status": "stable",
   "sizes": [
-   "2x1",
    "4x2",
-   "2x4",
+   "1x1",
+   "2x2",
    "4x4",
+   "6x2",
+   "2x4",
    "6x4"
   ],
-  "repo": "https://github.com/nagata1634/koma"
+  "repo": "https://github.com/nagata1634/koma-weather"
  },
  {
   "id": "mail-widget",

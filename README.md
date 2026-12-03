@@ -9,12 +9,15 @@ A desktop for KDE Plasma 6 that is a **grid**. Widgets — “pieces” — snap
 
 | Package | What it is |
 |---|---|
-| **Koma** (`base/`) | The grid desktop (a Plasma containment). Everything else requires it. Any Plasma widget can be placed on it |
-| Koma Weather (`pieces/weather`) | Weather whose main message changes with its size. No key (JMA / NWS / Bright Sky / Open-Meteo, [sources](weather/README.md)) |
-| Koma Health (`pieces/health`) | Battery and CPU temperature |
-| Koma Market (`pieces/market`) | Exchange rates (no key); world index closes with your own EODHD key. Values only, no advice |
-| Koma RSS (`pieces/rss`) | Headlines from feeds you add |
+| **Koma** (this repository) | The grid desktop (a Plasma containment), the grid math, the rules and tools for pieces. Any Plasma widget can be placed on it |
+| [Koma Weather](https://github.com/nagata1634/koma-weather) | Weather whose main message changes with its size. No key |
+| [Koma Health](https://github.com/nagata1634/koma-health) | Battery and CPU temperature |
+| [Koma Market](https://github.com/nagata1634/koma-market) | Exchange rates (no key); world index closes with your own EODHD key. Values only, no advice |
+| [Koma RSS](https://github.com/nagata1634/koma-rss) | Headlines from feeds you add |
 | [Half Snap](https://github.com/nagata1634/kwin-halfsnap) | Optional KWin script: snaps windows to the same grid |
+
+Pieces live in their own repositories, like Vim plugins: anyone can make one in their own place and list it in the
+[catalog](https://nagata1634.github.io/koma/catalog/). The four above are made the same way.
 
 ## Install
 
@@ -32,9 +35,11 @@ The cell size is automatic (112–152 px, least space left at the edges). To fix
 ## Make a piece (3 minutes)
 
 ```sh
-./koma new my-clock ~/src     # template (a working clock)
+./koma new my-clock ~/src     # template (a working clock), with the grid math copied in
 ./koma try ~/src/my-clock     # try it in a window
 ./koma check ~/src/my-clock   # lint
+./koma core ~/src/my-clock    # refresh the grid math after updating koma (--check to only compare)
+./koma pack ~/src/my-clock    # the .plasmoid for KDE Store / GitHub Releases
 ```
 See [CONTRIBUTING.md](CONTRIBUTING.md). Pieces by others are listed in the [catalog](https://nagata1634.github.io/koma/catalog/).
 
@@ -42,17 +47,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Pieces by others are listed in the [cata
 
 | Folder | Contents |
 |---|---|
-| `core/` | Grid math and the saved layout (copied into the desktop and pieces by `base/build.sh` / `pieces/build.sh`) |
+| `core/` | Grid math and the saved layout (copied into the desktop by `base/build.sh`, into pieces by `./koma core`) |
 | `base/` | The desktop |
-| `pieces/` | The four pieces |
 | `screens/` | Which screen is which (watch only) |
-| `weather/` | Weather sources in one shape |
 | `koma`, `template/` | Tool to make pieces, and the template |
 | `catalog/`, `docs/` | Catalog and the guide site |
-| `dev/` | Podman container: a headless Plasma for tests and screenshots |
+| `dev/` | Podman container: a headless Plasma for tests and screenshots (sibling `../koma-*` piece repositories are mounted read-only) |
 
 Tests: `node core/test.js`, `cd screens && python3 test_roles.py`, the rest as in `.github/workflows/test.yml`.
-Store files: `./make-archives.sh` → `dist/`.
+Store file of the desktop: `./make-archives.sh` → `dist/`.
 
 License: MIT. A hobby project; replies may be slow.
 
@@ -66,11 +69,11 @@ KDE Plasma 6 のデスクトップを**マス目**にします。ウィジェッ
 
 | もの | 中身 |
 |---|---|
-| **コマ**（`base/`） | マス目のデスクトップ。ほかはすべて、これが前提。普通の Plasma のウィジェットも置ける |
-| 天気の駒 | 大きさごとに主役が変わる天気。鍵なし（[取得元](weather/README.md)） |
-| 調子の駒 | バッテリーと CPU の温度 |
-| 市況の駒 | 為替（鍵なし）と、自分の EODHD の鍵で世界の指数の終値。値だけで助言はしない |
-| 見出しの駒 | 自分で入れた配信の見出し |
+| **コマ**（このリポジトリ） | マス目のデスクトップ・マス目の計算・駒の約束と道具。普通の Plasma のウィジェットも置ける |
+| [天気の駒](https://github.com/nagata1634/koma-weather) | 大きさごとに主役が変わる天気。鍵なし |
+| [調子の駒](https://github.com/nagata1634/koma-health) | バッテリーと CPU の温度 |
+| [市況の駒](https://github.com/nagata1634/koma-market) | 為替（鍵なし）と、自分の EODHD の鍵で世界の指数の終値。値だけで助言はしない |
+| [見出しの駒](https://github.com/nagata1634/koma-rss) | 自分で入れた配信の見出し |
 | [Half Snap](https://github.com/nagata1634/kwin-halfsnap) | 入れなくてもよい KWin の拡張。窓を同じマス目に寄せる |
 
 入れ方（[KDE Store](https://store.kde.org/p/2383378)）: デスクトップを右クリック →「ウィジェットを追加・管理」→「新しいウィジェットを入手」で「Koma」を探し、**Koma** と使いたい駒を入れる。
@@ -78,6 +81,8 @@ KDE Plasma 6 のデスクトップを**マス目**にします。ウィジェッ
 
 マス目は自動（112〜152px で端の余りが一番少ないもの）。画面ごとに列・行を決めるには `./koma grid 1108x1969=9x16`（デスクトップと Half Snap の両方に書く。`./koma grid auto` で自動に戻す）。
 
-駒を作る: `./koma new my-clock ~/src` → `./koma try ~/src/my-clock`。詳しくは [CONTRIBUTING.md](CONTRIBUTING.md)。ほかの人の駒は[カタログ](https://nagata1634.github.io/koma/catalog/)。
+駒は Vim の拡張のように、それぞれのリポジトリに置きます。誰でも自分の場所で作り、[カタログ](https://nagata1634.github.io/koma/catalog/)に載せられます（上の 4 つも同じ作り方）。
+
+駒を作る: `./koma new my-clock ~/src` → `./koma try ~/src/my-clock`。`./koma core`（マス目の計算を写し直す）・`./koma pack`（ストア用のファイル）。詳しくは [CONTRIBUTING.md](CONTRIBUTING.md)。ほかの人の駒は[カタログ](https://nagata1634.github.io/koma/catalog/)。
 
 許諾: MIT。個人の趣味なので、返事は遅いことがあります。
