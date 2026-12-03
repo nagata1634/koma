@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src https:">
+<title>koma カタログ</title>
+<style>
+:root{--bg:#f4f1f5;--fg:#251b29;--dim:#6d6072;--card:#fff;--line:#d9d0dd;--ac:#1f5fd0}
+@media(prefers-color-scheme:dark){:root{--bg:#241a24;--fg:#f3eef2;--dim:#b9adb8;--card:#30262f;--line:#4a3d49;--ac:#7fb0ff;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans JP","Noto Sans",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px}h1{margin:0}p{margin:6px 0;color:var(--dim)}a{color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}input{flex:1;min-width:160px}
+button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-wrap:anywhere}article h2{margin:0;font-size:18px}small{color:var(--dim)}
+</style>
+<main>
+<h1>koma カタログ</h1>
+<p>マス目に並べる KDE Plasma のウィジェット（駒）と、その仲間。 Widgets for a shared desktop grid.</p>
+<p>ここにある物は、それぞれの作者のものです。<strong>入れる前に中身と配布元を確かめてください。</strong> <a href="https://github.com/nagata1634/koma">作り方・載せ方</a></p>
+<div class="bar"><input id="q" type="search" aria-label="探す" placeholder="探す / search"><span id="types"></span></div>
+<div id="list" aria-live="polite"></div>
+</main>
+<script>
+const T={'':'すべて',piece:'駒',base:'土台',window:'窓',tool:'道具'},S={idea:'案',early:'試作',stable:'安定'};let all=[],type='';
+const el=(t,x,p)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(p)p.append(e);return e};
+function draw(){const q=document.getElementById('q').value.toLowerCase(),box=document.getElementById('list');box.textContent='';
+const hit=all.filter(d=>(!type||d.type===type)&&JSON.stringify(d).toLowerCase().includes(q));
+for(const d of hit){const a=el('article',undefined,box);el('h2',d.name_ja||d.name,a);el('small',`${d.name}・${T[d.type]||''}・${S[d.status]||''}・${d.license}・${d.author}`,a);el('p',d.summary_ja||d.summary,a);if(d.sizes)el('p','大きさ '+d.sizes.join('、'),a);
+for(const [k,n] of[['repo','配布元'],['store','KDE Store']])if(/^https:\/\//.test(d[k]||'')){const l=el('a',n,a);l.href=d[k];l.rel='noopener noreferrer';a.append(' ')}}
+if(!hit.length)el('p','まだありません。',box)}
+for(const k in T){const b=el('button',T[k],document.getElementById('types'));b.type='button';b.setAttribute('aria-pressed',k===type);b.onclick=()=>{type=k;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}}
+document.getElementById('q').oninput=draw;
+fetch('../catalog.json').then(r=>r.json()).then(d=>{all=d;draw()}).catch(()=>el('p','一覧を読めませんでした。',document.getElementById('list')));
+</script></html>

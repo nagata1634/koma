@@ -1,33 +1,166 @@
-<!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src https:">
-<title>koma カタログ</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>koma — a grid desktop for KDE Plasma 6</title>
+<meta name="description" content="A desktop for KDE Plasma 6 where widgets (pieces) snap to a cell grid like a puzzle.">
 <style>
-:root{--bg:#f4f1f5;--fg:#251b29;--dim:#6d6072;--card:#fff;--line:#d9d0dd;--ac:#1f5fd0}
-@media(prefers-color-scheme:dark){:root{--bg:#241a24;--fg:#f3eef2;--dim:#b9adb8;--card:#30262f;--line:#4a3d49;--ac:#7fb0ff;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans JP","Noto Sans",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:32px 16px}h1{margin:0}p{margin:6px 0;color:var(--dim)}a{color:var(--ac)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}input{flex:1;min-width:160px}
-button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
-article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-wrap:anywhere}article h2{margin:0;font-size:18px}small{color:var(--dim)}
+  :root { --bg:#fbfbfc; --fg:#1d2024; --muted:#5b6270; --line:#d9dce1; --accent:#3daee9; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e6e8eb; --muted:#9aa1ad; --line:#30343b; --card:#1d2025; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 system-ui, "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 { margin: 8px 0 0; font-size: 2rem; }
+  h2 { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 1.35rem; }
+  .lead { color: var(--muted); font-size: 1.1rem; }
+  .lang button { border:1px solid var(--line); background:var(--card); color:var(--fg); padding:6px 14px; border-radius:6px; cursor:pointer; font:inherit; }
+  .lang button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align:left; vertical-align:top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  figure { margin:16px 0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  figure img { width:100%; height:auto; display:block; border-radius:6px; }
+  figcaption { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+  .sizes { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin:16px 0; }
+  .sizes div { text-align:center; font-size:.85rem; color:var(--muted); }
+  .sizes span { display:block; background:var(--card); border:2px solid var(--accent); border-radius:5px; margin:0 auto 4px; }
+  .note { background: var(--card); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  code { font: .92em ui-monospace, monospace; }
+  pre { background: var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto; }
+  main [lang] { display: none; }
+  html[data-lang="en"] [lang="en"], html[data-lang="ja"] [lang="ja"] { display: revert; }
+  footer { margin-top: 56px; color: var(--muted); font-size: .9rem; }
+  a { color: var(--accent); }
 </style>
+</head>
+<body>
 <main>
-<h1>koma カタログ</h1>
-<p>マス目に並べる KDE Plasma のウィジェット（駒）と、その仲間。 Widgets for a shared desktop grid.</p>
-<p>ここにある物は、それぞれの作者のものです。<strong>入れる前に中身と配布元を確かめてください。</strong> <a href="https://github.com/nagata1634/koma">作り方・載せ方</a></p>
-<div class="bar"><input id="q" type="search" aria-label="探す" placeholder="探す / search"><span id="types"></span></div>
-<div id="list" aria-live="polite"></div>
+<header>
+  <div>
+    <h1>koma</h1>
+    <p class="lead" lang="en">A desktop for KDE Plasma 6 that is a grid. Widgets — “pieces” — snap into it like a puzzle.</p>
+    <p class="lead" lang="ja">KDE Plasma 6 のデスクトップをマス目にします。ウィジェット（駒）をパズルのように並べます。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-set="en">English</button>
+    <button data-set="ja">日本語</button>
+  </div>
+</header>
+
+<figure>
+  <img src="img/desktop.jpg" alt="koma desktop with weather, health and headline pieces" width="1280" height="720">
+  <figcaption lang="en">Weather, PC health and headlines on the koma desktop.</figcaption>
+  <figcaption lang="ja">koma のデスクトップに、天気・PC の調子・見出しを置いたところ。</figcaption>
+</figure>
+
+<h2 lang="en">What you get</h2>
+<h2 lang="ja">入っているもの</h2>
+<table lang="en">
+  <tr><th>Package</th><th>What it is</th></tr>
+  <tr><td><b>Koma</b> (desktop)</td><td>The grid desktop. Required by everything else.</td></tr>
+  <tr><td>Koma Weather</td><td>Weather whose main message changes with its size. No key or account (JMA in Japan, NWS in the USA, Bright Sky in Germany, Open-Meteo elsewhere).</td></tr>
+  <tr><td>Koma Health</td><td>Battery and CPU temperature.</td></tr>
+  <tr><td>Koma Market</td><td>Exchange rates (no key); closing values of world indices with your own EODHD key. Values only, no advice.</td></tr>
+  <tr><td>Koma RSS</td><td>Headlines from feeds you add (RSS / Atom). Click to read on the site.</td></tr>
+  <tr><td><a href="https://github.com/nagata1634/kwin-halfsnap">Half Snap</a></td><td>Optional KWin script: snaps windows to the same grid from the keyboard.</td></tr>
+</table>
+<table lang="ja">
+  <tr><th>もの</th><th>中身</th></tr>
+  <tr><td><b>コマ</b>（デスクトップ）</td><td>マス目のデスクトップ。ほかのものはすべて、これが前提です</td></tr>
+  <tr><td>天気の駒</td><td>大きさごとに主役が変わる天気。鍵・登録なし（日本は気象庁、アメリカは NWS、ドイツは Bright Sky、ほかは Open-Meteo）</td></tr>
+  <tr><td>調子の駒</td><td>バッテリーと CPU の温度</td></tr>
+  <tr><td>市況の駒</td><td>為替（鍵なし）と、自分の EODHD の鍵を入れた人だけ世界の指数の終値。値だけで、助言はしません</td></tr>
+  <tr><td>見出しの駒</td><td>自分で入れた配信（RSS・Atom）の見出し。押すと元の記事を開きます</td></tr>
+  <tr><td><a href="https://github.com/nagata1634/kwin-halfsnap">Half Snap</a></td><td>入れなくてもよい KWin の拡張。窓をキーで同じマス目に寄せます</td></tr>
+</table>
+
+<h2 lang="en">Install</h2>
+<h2 lang="ja">入れ方</h2>
+<ol lang="en">
+  <li>Right-click the desktop → <b>Add or Manage Widgets…</b> → <b>Get New Widgets…</b> → <b>Download New Plasma Widgets</b> → search “Koma” and install <b>Koma</b> (the desktop) and the pieces you want.</li>
+  <li>Right-click the desktop → <b>Desktop and Wallpaper…</b> → <b>Layout: Koma</b> → Apply. Plasma keeps your old desktop; switch back the same way.</li>
+</ol>
+<ol lang="ja">
+  <li>デスクトップを右クリック →「ウィジェットを追加・管理」→「新しいウィジェットを入手」→「新しい Plasma ウィジェットをダウンロード」で「Koma」を探し、<b>Koma</b>（デスクトップ）と使いたい駒を入れる</li>
+  <li>右クリック →「デスクトップと壁紙」→「レイアウト」で「コマ」を選んで適用。前のデスクトップは Plasma が覚えているので、同じ手順で戻せます</li>
+</ol>
+<p lang="en">Or from the files on the <a href="https://github.com/nagata1634/koma/releases">releases page</a>: <code>kpackagetool6 -t Plasma/Applet -i koma-desktop-1.0.plasmoid</code> (same for each piece).</p>
+<p lang="ja"><a href="https://github.com/nagata1634/koma/releases">リリースのページ</a>のファイルからも入れられます: <code>kpackagetool6 -t Plasma/Applet -i koma-desktop-1.0.plasmoid</code>（駒も同じ）。</p>
+
+<h2 lang="en">Arrange</h2>
+<h2 lang="ja">並べ方</h2>
+<figure>
+  <img src="img/arrange.jpg" alt="koma in edit mode, showing the cell grid" width="1280" height="720">
+  <figcaption lang="en">In edit mode the grid appears. Drag a piece to move it; drag a blue corner to resize; the red × removes it.</figcaption>
+  <figcaption lang="ja">編集の間だけマス目が見えます。駒をドラッグで移動、青い角で大きさを変え、赤い × で外します。</figcaption>
+</figure>
+<ul lang="en">
+  <li>Drag widgets from <b>Add or Manage Widgets…</b> onto the desktop. Any Plasma widget works, not only koma pieces.</li>
+  <li>Dropping on another piece swaps the two.</li>
+  <li>Sizes snap to <b>seven shapes</b> (below). Each piece lists the shapes it supports; it only snaps to those.</li>
+  <li>If a piece does not fit (for example after changing the screen), it is not deleted: edit mode shows “N pieces do not fit”.</li>
+</ul>
+<ul lang="ja">
+  <li>「ウィジェットを追加・管理」からデスクトップへドラッグします。コマの駒でなくても、普通の Plasma のウィジェットを置けます</li>
+  <li>ほかの駒の上に落とすと、2 つが入れ替わります</li>
+  <li>大きさは下の <b>7 種</b>に吸い付きます。駒ごとに使える大きさが決まっていて、それにだけ吸い付きます</li>
+  <li>画面を変えたときなどに入りきらない駒は、消えません。編集の間「入りきらない駒 N 個」と出ます</li>
+</ul>
+<div class="sizes" aria-label="seven sizes">
+  <div><span style="width:20px;height:20px"></span>1×1</div>
+  <div><span style="width:40px;height:40px"></span>2×2</div>
+  <div><span style="width:80px;height:40px"></span>4×2</div>
+  <div><span style="width:80px;height:80px"></span>4×4</div>
+  <div><span style="width:120px;height:40px"></span>6×2</div>
+  <div><span style="width:40px;height:80px"></span>2×4</div>
+  <div><span style="width:120px;height:80px"></span>6×4</div>
+</div>
+<p lang="en">Columns × rows. Names: smallest, small, medium, large, wide, tall, largest.</p>
+<p lang="ja">列×行。呼び名は 最小・小・中・大・横長・縦長・最大。</p>
+
+<h2 lang="en">The grid</h2>
+<h2 lang="ja">マス目</h2>
+<p lang="en">koma picks the cell size by itself: between 112 and 152 px, whichever leaves the least empty space at the edges. You usually never set it.
+The <b>Grid</b> page of the same Desktop and Wallpaper dialog have the gap between pieces and how solid their background is.</p>
+<p lang="ja">1 マスの大きさは自動で決まります（112〜152px のうち、画面の端の余りが一番少ないもの）。ふつうは決める必要はありません。
+同じ「デスクトップと壁紙」の画面の「マス目」では、駒のすき間と、板の濃さを変えられます。</p>
+<p lang="en">To fix the number of columns and rows for a screen (for example a portrait monitor), use the <code>koma</code> tool from the source:</p>
+<p lang="ja">画面ごとに列・行の数を決めたいとき（縦置きの画面など）は、ソースの <code>koma</code> 命令を使います:</p>
+<pre>git clone https://github.com/nagata1634/koma &amp;&amp; cd koma
+./koma grid                   # screens and current setting / 画面と今の設定
+./koma grid 1108x1969=9x16    # screen size = columns x rows / 画面の大きさ=列x行
+./koma grid auto              # back to automatic / 自動に戻す</pre>
+<p class="note" lang="en">The setting is written to the koma desktop and to Half Snap together, so windows and pieces share one grid.</p>
+<p class="note" lang="ja">デスクトップと Half Snap の両方に書かれるので、窓と駒が同じマス目に揃います。</p>
+
+<h2 lang="en">Make your own piece</h2>
+<h2 lang="ja">駒を作る</h2>
+<p lang="en">A piece is an ordinary Plasma widget plus one line in <code>metadata.json</code> that lists its sizes. Start from the template:</p>
+<p lang="ja">駒は、普通の Plasma のウィジェットに、使える大きさを 1 行書き足したものです。ひな形から始められます:</p>
+<pre>./koma new my-clock ~/src && ./koma try ~/src/my-clock</pre>
+<p lang="en">The rules (five of them) are in <a href="https://github.com/nagata1634/koma/blob/main/PIECES.md">PIECES.md</a>; how koma decides everything is in <a href="https://github.com/nagata1634/koma/blob/main/docs/SPEC.md">SPEC.md</a>.
+Pieces by others are listed in the <a href="catalog/">catalog</a>.</p>
+<p lang="ja">約束（5 つ）は <a href="https://github.com/nagata1634/koma/blob/main/PIECES.md">PIECES.md</a>、koma がどう決めているかは <a href="https://github.com/nagata1634/koma/blob/main/docs/SPEC.md">SPEC.md</a> にあります。
+ほかの人の駒は<a href="catalog/">カタログ</a>に載っています。</p>
+
+<footer>
+  <p><a href="https://github.com/nagata1634/koma">GitHub</a> · <a href="https://store.kde.org/">KDE Store</a> · MIT</p>
+  <p lang="en">A hobby project. Replies may be slow.</p>
+  <p lang="ja">個人の趣味なので、返事は遅いことがあります。</p>
+</footer>
 </main>
 <script>
-const T={'':'すべて',piece:'駒',base:'土台',window:'窓',tool:'道具'},S={idea:'案',early:'試作',stable:'安定'};let all=[],type='';
-const el=(t,x,p)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(p)p.append(e);return e};
-function draw(){const q=document.getElementById('q').value.toLowerCase(),box=document.getElementById('list');box.textContent='';
-const hit=all.filter(d=>(!type||d.type===type)&&JSON.stringify(d).toLowerCase().includes(q));
-for(const d of hit){const a=el('article',undefined,box);el('h2',d.name_ja||d.name,a);el('small',`${d.name}・${T[d.type]||''}・${S[d.status]||''}・${d.license}・${d.author}`,a);el('p',d.summary_ja||d.summary,a);if(d.sizes)el('p','大きさ '+d.sizes.join('、'),a);
-for(const [k,n] of[['repo','配布元'],['store','KDE Store']])if(/^https:\/\//.test(d[k]||'')){const l=el('a',n,a);l.href=d[k];l.rel='noopener noreferrer';a.append(' ')}}
-if(!hit.length)el('p','まだありません。',box)}
-for(const k in T){const b=el('button',T[k],document.getElementById('types'));b.type='button';b.setAttribute('aria-pressed',k===type);b.onclick=()=>{type=k;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}}
-document.getElementById('q').oninput=draw;
-fetch('catalog.json').then(r=>r.json()).then(d=>{all=d;draw()}).catch(()=>el('p','一覧を読めませんでした。',document.getElementById('list')));
-</script></html>
+  const pick = (lang) => {
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === lang)));
+    try { localStorage.setItem('koma-lang', lang); } catch (e) {}
+  };
+  let saved = null; try { saved = localStorage.getItem('koma-lang'); } catch (e) {}
+  pick(saved || ((navigator.language || '').startsWith('ja') ? 'ja' : 'en'));
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => pick(b.dataset.set)));
+</script>
+</body>
+</html>
