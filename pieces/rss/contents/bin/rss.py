@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-FRESH, KEEP, MAX_BYTES, MAX_ITEMS, MAX_FEEDS = 30 * 60, 24 * 3600, 3_000_000, 40, 12
+FRESH, KEEP, MAX_BYTES, MAX_ITEMS, MAX_FEEDS = 30 * 60, 24 * 3600, 3_000_000, 100, 12  # 1 日分をスクロールで見られるよう 100 件
 AGENT = "koma-rss (desktop feed reader)"
 
 

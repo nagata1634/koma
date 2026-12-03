@@ -10,5 +10,5 @@
     "Version": "0.1"
   },
   "X-Plasma-API-Minimum-Version": "6.0",
-  "X-Koma": { "version": 1, "sizes": ["2x1", "4x2"] }
+  "X-Koma": { "version": 1, "sizes": ["2x2", "4x2"] }
 }

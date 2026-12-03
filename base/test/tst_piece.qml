@@ -30,6 +30,8 @@ Item {
         QtObject {
             property int effectiveBackgroundHints: 1
             property string pluginName: "x"
+            property var sizes: []
+            readonly property var metaData: ({ rawData: { "X-Koma": { version: 1, sizes: sizes } } })
             property int removed: 0
             function internalAction(name) { const me = this; return { trigger: () => { if (name === "remove") me.removed++ } } }
         }
@@ -64,11 +66,22 @@ Item {
         function test_no_room_goes_back() { dragPiece("a", 60, 60, board.cells.cell * 3 + 2, 0); verify(["0,0,2,2", "3,0,2,2"].includes(at("a"))); const r = board.items.find(t => t.id === "a"); fuzzyCompare(board.made.a.x, Core.rect(board.cells, r.col, r.row, 2, 2, 16).x, 1) }
         function test_resize() {
             const p = board.made.a, c = board.cells.cell
-            dragPiece("a", p.width - 14, p.height - 14, c, c)
-            compare(at("a"), "0,0,3,3")
-            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, -c * 5, -c * 5); compare(at("a"), "0,0,1,1")
+            // 大きさは 5 種だけ。引いた大きさに一番近い種類に吸い付く
+            dragPiece("a", p.width - 14, p.height - 14, c * 2, 0); compare(at("a"), "0,0,4,2")      // 中
+            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, 0, c * 2); compare(at("a"), "0,0,4,4") // 大
+            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, c / 2, c / 2); compare(at("a"), "0,0,4,4") // 半端は戻る
+            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, -c * 2, 0); compare(at("a"), "0,0,2,4") // 縦長
+            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, -c * 5, -c * 5); compare(at("a"), "0,0,1,1") // 最小
+            applets.a.sizes = ["2x2", "4x2"]
+            dragPiece("a", board.made.a.width - 14, board.made.a.height - 14, c * 4, c * 4); compare(at("a"), "0,0,4,2") // 駒が使えない大きさ（大）は選ばない
         }
-        function test_resize_blocked() { const p = board.made.a; dragPiece("a", p.width - 14, p.height - 14, board.cells.cell * 3, 0); compare(at("a"), "0,0,2,2"); fuzzyCompare(board.made.a.width, board.cells.cell * 2 - 16, 1) }
+        function test_resize_from_left() {
+            const c = board.cells.cell
+            board.items = [{ id: "a", col: 4, row: 4, w: 2, h: 2 }, { id: "b", col: 0, row: 0, w: 2, h: 2 }, { id: "c", col: 8, row: 0, w: 1, h: 1 }]; board.arrange(); wait(300)
+            dragPiece("a", 14, board.made.a.height - 14, -c * 2, 0); compare(at("a"), "2,4,4,2")   // 左下: 右の端は動かない
+            dragPiece("a", 14, 14, 0, -c * 2); compare(at("a"), "2,2,4,4")                        // 左上: 右下の角は動かない
+        }
+        function test_resize_blocked() { const p = board.made.a; dragPiece("a", p.width - 14, p.height - 14, board.cells.cell * 4, 0); compare(at("a"), "0,0,2,2"); fuzzyCompare(board.made.a.width, board.cells.cell * 2 - 16, 1) }
         function test_remove() { const p = board.made.b; mouseClick(top_, p.x + p.width - 14, p.y + 14); compare(applets.b.removed, 1); compare(applets.a.removed, 0) }
         function test_not_editing() { board.editing = false; wait(50); dragPiece("a", 60, 60, board.cells.cell * 2, 0); compare(at("a"), "0,0,2,2"); compare(board.saves, 0) }
     }

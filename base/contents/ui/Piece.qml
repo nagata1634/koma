@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 nagata1634
 // SPDX-License-Identifier: MIT
-// 駒 1 つの入れ物。半透明の板の上に駒を載せ、並べ替え中だけ、つかんで動かす・右下で大きさを変える。
+// 駒 1 つの入れ物。半透明の板の上に駒を載せ、並べ替え中だけ、つかんで動かす・左上・左下・右下の丸で大きさを変える（7 種だけ）・右上の×で外す。
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.core as PlasmaCore
@@ -35,8 +35,10 @@ Item {
             height: pick(Math.max(item.Layout.preferredHeight, full.Layout.preferredHeight), full.implicitHeight, Math.max(item.Layout.minimumHeight, full.Layout.minimumHeight)),
         }
     }
-    function declared() {
-        try { return applet.metaData.rawData["X-Koma"].sizes[0] } catch (e) { return "" }
+    function declared() { return allowed()[0] ?? "" }
+    /** 駒が使えると言った大きさ（7 種のうち。情報ファイルの X-Koma.sizes）。書いていなければ [] ＝全部 */
+    function allowed() {
+        try { return Core.knownSizes(applet.metaData.rawData["X-Koma"].sizes) } catch (e) { return [] }
     }
     function mine() { return base.items.find(t => t.id === pieceId) }
 
@@ -108,31 +110,45 @@ Item {
         }
         onCanceled: { piece.held = false; piece.base.arrange() }
     }
-    Rectangle {
+    // 大きさを変える丸は 3 か所（左上・左下・右下）。右上は外す「×」。反対の角は動かさない
+    component Grip: Rectangle {
+        id: grip
+        property bool atLeft: false
+        property bool atTop: false
         visible: piece.base.editing
         width: 20; height: 20; radius: 10
-        anchors { right: parent.right; bottom: parent.bottom; margins: 4 }
+        x: atLeft ? 4 : piece.width - width - 4
+        y: atTop ? 4 : piece.height - height - 4
         color: Kirigami.Theme.highlightColor
         MouseArea {
             anchors.fill: parent
             anchors.margins: -6
-            cursorShape: Qt.SizeFDiagCursor
+            cursorShape: grip.atLeft === grip.atTop ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
             property point from
             onPressed: mouse => { piece.held = true; from = mapToItem(piece.parent, mouse.x, mouse.y) }
             onPositionChanged: mouse => {
-                const p = mapToItem(piece.parent, mouse.x, mouse.y)
-                piece.width = Math.max(40, piece.width + p.x - from.x)
-                piece.height = Math.max(40, piece.height + p.y - from.y)
+                const p = mapToItem(piece.parent, mouse.x, mouse.y), dx = p.x - from.x, dy = p.y - from.y
+                if (grip.atLeft) { const w = Math.max(40, piece.width - dx); piece.x += piece.width - w; piece.width = w }
+                else piece.width = Math.max(40, piece.width + dx)
+                if (grip.atTop) { const h = Math.max(40, piece.height - dy); piece.y += piece.height - h; piece.height = h }
+                else piece.height = Math.max(40, piece.height + dy)
                 from = p
             }
             onReleased: {
                 const t = piece.mine(), c = piece.base.cells.cell
                 piece.held = false
-                piece.base.change(piece.pieceId, t.col, t.row, Math.max(1, Math.round(piece.width / c)), Math.max(1, Math.round(piece.height / c)))
+                // 大きさは 7 種のうち駒が使えるものだけ。引いた大きさに一番近い種類に吸い付く
+                const n = Core.nearestSize(piece.width / c, piece.height / c, piece.base.cells.cols, piece.base.cells.rows, piece.allowed())
+                const col = grip.atLeft ? t.col + t.w - n.w : t.col
+                const row = grip.atTop ? t.row + t.h - n.h : t.row
+                piece.base.change(piece.pieceId, Math.max(0, col), Math.max(0, row), n.w, n.h)
             }
             onCanceled: { piece.held = false; piece.base.arrange() }
         }
     }
+    Grip { atLeft: true; atTop: true }
+    Grip { atLeft: true; atTop: false }
+    Grip { atLeft: false; atTop: false }
     Rectangle {
         visible: piece.base.editing
         width: 22; height: 22; radius: 11
