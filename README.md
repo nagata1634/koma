@@ -18,7 +18,7 @@ A desktop for KDE Plasma 6 that is a **grid**. Widgets — “pieces” — snap
 
 ## Install
 
-From the KDE Store: right-click the desktop → Add or Manage Widgets… → Get New Widgets… → search “Koma”.
+From the [KDE Store](https://store.kde.org/p/2383378): right-click the desktop → Add or Manage Widgets… → Get New Widgets… → search “Koma”.
 Install **Koma** and the pieces you want, then right-click → Desktop and Wallpaper… → Layout: **Koma**.
 
 Or download the `.plasmoid` files from [Releases](https://github.com/nagata1634/koma/releases):
@@ -73,7 +73,7 @@ KDE Plasma 6 のデスクトップを**マス目**にします。ウィジェッ
 | 見出しの駒 | 自分で入れた配信の見出し |
 | [Half Snap](https://github.com/nagata1634/kwin-halfsnap) | 入れなくてもよい KWin の拡張。窓を同じマス目に寄せる |
 
-入れ方: デスクトップを右クリック →「ウィジェットを追加・管理」→「新しいウィジェットを入手」で「Koma」を探し、**Koma** と使いたい駒を入れる。
+入れ方（[KDE Store](https://store.kde.org/p/2383378)）: デスクトップを右クリック →「ウィジェットを追加・管理」→「新しいウィジェットを入手」で「Koma」を探し、**Koma** と使いたい駒を入れる。
 そのあと右クリック →「デスクトップと壁紙」→ レイアウトで「コマ」を選ぶ。[リリース](https://github.com/nagata1634/koma/releases)の `.plasmoid` を `kpackagetool6 -t Plasma/Applet -i` で入れても同じです。
 
 マス目は自動（112〜152px で端の余りが一番少ないもの）。画面ごとに列・行を決めるには `./koma grid 1108x1969=9x16`（デスクトップと Half Snap の両方に書く。`./koma grid auto` で自動に戻す）。
