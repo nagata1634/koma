@@ -11,8 +11,8 @@ A desktop for KDE Plasma 6 that is a **grid**. Widgets — “pieces” — snap
 |---|---|
 | **Koma** (this repository) | The grid desktop (a Plasma containment), the grid math, the rules and tools for pieces. Any Plasma widget can be placed on it |
 | [Koma Weather](https://github.com/nagata1634/koma-weather) | Weather whose main message changes with its size. No key |
-| [Koma Health](https://github.com/nagata1634/koma-health) | Battery and CPU temperature |
-| [Koma Market](https://github.com/nagata1634/koma-market) | Exchange rates (no key); world index closes with your own EODHD key. Values only, no advice |
+| [Koma Health](https://github.com/nagata1634/koma-health) | Battery, CPU temperature and load, memory, disk space, network speed |
+| [Koma Market](https://github.com/nagata1634/koma-market) | Exchange rates (no key); world index closes with your own EODHD key; news from feeds you choose. Values only, no advice |
 | [Koma RSS](https://github.com/nagata1634/koma-rss) | Headlines from feeds you add |
 | [Half Snap](https://github.com/nagata1634/kwin-halfsnap) | Optional KWin script: snaps windows to the same grid |
 
@@ -71,8 +71,8 @@ KDE Plasma 6 のデスクトップを**マス目**にします。ウィジェッ
 |---|---|
 | **コマ**（このリポジトリ） | マス目のデスクトップ・マス目の計算・駒の約束と道具。普通の Plasma のウィジェットも置ける |
 | [天気の駒](https://github.com/nagata1634/koma-weather) | 大きさごとに主役が変わる天気。鍵なし |
-| [調子の駒](https://github.com/nagata1634/koma-health) | バッテリーと CPU の温度 |
-| [市況の駒](https://github.com/nagata1634/koma-market) | 為替（鍵なし）と、自分の EODHD の鍵で世界の指数の終値。値だけで助言はしない |
+| [調子の駒](https://github.com/nagata1634/koma-health) | 電池・CPU の温度と使用率・メモリ・ディスクの空き・ネットの速さ |
+| [市況の駒](https://github.com/nagata1634/koma-market) | 為替（鍵なし）・自分の EODHD の鍵で世界の指数の終値・選んだ配信のニュース。値だけで助言はしない |
 | [見出しの駒](https://github.com/nagata1634/koma-rss) | 自分で入れた配信の見出し |
 | [Half Snap](https://github.com/nagata1634/kwin-halfsnap) | 入れなくてもよい KWin の拡張。窓を同じマス目に寄せる |
 
