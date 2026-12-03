@@ -1,0 +1,1 @@
+w.writeConfig("feeds", JSON.stringify([{ name: "日本銀行 新着", url: "https://www.boj.or.jp/rss/whatsnew.xml" }, { name: "財務省 新着", url: "https://www.mof.go.jp/news.rss" }, { name: "米連邦準備制度（FRB）発表", url: "https://www.federalreserve.gov/feeds/press_all.xml" }]));
