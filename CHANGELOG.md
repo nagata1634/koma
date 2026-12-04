@@ -3,7 +3,7 @@
 Newest first. A release is made from the section of its version (`## 1.2`) — see [releasing](https://github.com/nagata1634/koma/blob/main/docs/RELEASING.md).
 新しい順。リリースは、その版の見出し（`## 1.2`）の下から作られます。
 
-## Unreleased
+## 1.1
 
 - Columns and rows are always even (fixed counts are rounded down too). Every piece except 1×1 is an even size, so pieces fill the grid to the edges in steps of 2.
 - 列・行は必ず偶数（決めた数が奇数でも切り下げる）。駒は 1x1 以外すべて偶数の大きさなので、2 マス単位で端まで埋まる。
