@@ -6,6 +6,7 @@ const {area,grid,rect,cellAt,free,firstFree,SIZES,nearestSize,knownSizes,sizeNam
 for(const [a,b] of [[{x:1969,y:27,width:1107.6923,height:1896},{x:1969,y:27,width:1107,height:1896}],[{x:0,y:730,width:1969.23,height:1024},{x:0,y:730,width:1969,height:1024}]])assert.deepEqual(grid(a),grid(b));
 assert.equal(grid({x:0,y:0,width:200,height:100}),null);
 let n=0;for(let w=240;w<=7700;w+=173)for(let h=130;h<=7700;h+=191){const g=grid({x:13,y:27,width:w,height:h});if(!g)continue;n++;
+ assert.ok(g.cols%2===0&&g.rows%2===0&&g.cols>=2&&g.rows>=2,'列・行は偶数 '+w+'x'+h);
  const all=rect(g,0,0,g.cols,g.rows);assert.ok(all.x>=13&&all.y>=27&&all.x+all.width<=13+w&&all.y+all.height<=27+h);
  for(const [pw,ph] of [[2,1],[4,2],[2,4],[4,4]]){if(pw>g.cols||ph>g.rows)continue;const c={col:(n*7)%(g.cols-pw+1),row:(n*5)%(g.rows-ph+1)};const r=rect(g,c.col,c.row,pw,ph,12);assert.deepEqual(cellAt(g,r.x,r.y,pw,ph),c);const z=cellAt(g,1e6,-1e6,pw,ph);assert.ok(free(g,[],z.col,z.row,pw,ph))}}
 const g=grid({x:0,y:0,width:1920,height:996}),items=[];let s;while((s=firstFree(g,items,2,1)))items.push({...s,w:2,h:1});assert.equal(items.length,Math.floor(g.cols/2)*g.rows);
@@ -42,5 +43,7 @@ console.log("大きさの試験 合格")
 {const G=new Function(fs.readFileSync(__dirname+'/grid.js','utf8')+';return{grid,fixedOf}')();
  const f=G.fixedOf('1969x1108=16x8, 1108x1969=9x16',1107,1969);assert.deepEqual(f,{cols:9,rows:16});
  assert.equal(G.fixedOf('1108x1969=9x16',1440,2560),null);assert.equal(G.fixedOf('壊れた',1,1),null);assert.equal(G.fixedOf('',1,1),null);
- for(const h of [1896,1910,1930]){const g=G.grid({x:0,y:0,width:1107,height:h},f);assert.equal(g.cols,9);assert.equal(g.rows,16);assert.ok(g.cell*16<=h&&g.cell*9<=1107)}
+ for(const h of [1896,1910,1930]){const g=G.grid({x:0,y:0,width:1107,height:h},f);assert.equal(g.cols,8);assert.equal(g.rows,16);assert.ok(g.cell*16<=h&&g.cell*8<=1107)}  // 9 は偶数の 8 に切り下げる
+ {const g=G.grid({x:0,y:0,width:1108,height:1829},G.fixedOf('1108x1969=10x16',1108,1969));assert.deepEqual([g.cols,g.rows,g.cell],[10,16,110])}
+ for(const [w,h] of [[1280,580],[1920,940],[2560,1300],[3840,2020],[7680,4180]]){const g=G.grid({x:0,y:0,width:w,height:h});assert.ok(g.cols%2===0&&g.rows%2===0)}
  assert.equal(G.grid({x:0,y:0,width:300,height:300},{cols:50,rows:50}).cell>=112,true);console.log('決めた数 ok')}

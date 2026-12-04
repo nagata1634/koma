@@ -5,6 +5,8 @@ Newest first. A release is made from the section of its version (`## 1.2`) — s
 
 ## Unreleased
 
+- Columns and rows are always even (fixed counts are rounded down too). Every piece except 1×1 is an even size, so pieces fill the grid to the edges in steps of 2.
+- 列・行は必ず偶数（決めた数が奇数でも切り下げる）。駒は 1x1 以外すべて偶数の大きさなので、2 マス単位で端まで埋まる。
 - Setting “space to keep free at the bottom” (0 = follow the panels, as before). With a dock that changes size or hides when windows overlap, the pieces no longer move.
 - 設定「下に空けておく高さ」（0 ならパネルに合わせる＝今まで通り）。大きさを変えるドックや窓で隠れるドックでも、駒が動かない。
 
