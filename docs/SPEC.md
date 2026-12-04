@@ -20,11 +20,16 @@ that fails before the change.
 ## Grid
 
 1. Cell size: tried 112, 120 … 152 px. The one leaving the least uncovered area wins; ties go to the one nearer 128.
-   At least 2 columns and 1 row. The grid is centred in the screen's available area (panels excluded).
+   Columns and rows are always **even** (at least 2 × 2). The grid is centred in the screen's available area
+   (panels excluded; with `bottomReserve` > 0, that much is kept free at the bottom instead of following the panels).
 2. Fixed grids: setting `grids` (desktop) / `Grids` (Half Snap) = `WxH=CxR, …` where `WxH` is the whole screen
    size in logical pixels. Sizes within **3 px** count as the same screen (scale 1.3 reports 1107.69 as 1107 or 1108).
-   A fixed grid whose cell would be under 48 px is ignored. `koma grid` writes both settings at once so windows and
-   pieces always share one grid.
+   A fixed grid whose cell would be under 48 px is ignored; odd counts are rounded down to even. `koma grid` writes
+   both settings at once.
+3. Handing the grid to Half Snap (1.2): each desktop writes the grid it actually uses to kwinrc
+   `[Script-halfsnap] Koma_<output>=x,y,cell,cols,rows,screenWidth,screenHeight` (global coordinates) when it changes,
+   and asks KWin to reconfigure. Half Snap follows it while the screen size matches, so windows and pieces share the
+   very same lines, and a change to the grid rules needs only a koma update.
 
 ## Sizes
 
@@ -63,6 +68,7 @@ that fails before the change.
 | `gap` | 16 | Space between pieces (px) |
 | `opacity` | 72 | How solid the piece background is (%) |
 | `grids` | empty | Fixed columns × rows per screen (see 2) |
+| `bottomReserve` | 0 | Space kept free at the bottom (px); 0 = follow the panels |
 | `layout`, `layoutBackup` | — | Saved layout (do not edit by hand) |
 
 ## Testing

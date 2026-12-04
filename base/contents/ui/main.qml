@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
 import "code/core.js" as Core
 import "code/Arrange.js" as Arrange
@@ -165,11 +166,43 @@ ContainmentItem {
         save()
     }
 
-    onCellsChanged: load()
+    onCellsChanged: { load(); shareGrid.restart() }
+
+    // 半分寄せ（Half Snap）に今のマス目をそのまま渡す。窓と駒が同じ線に揃い、計算を変えても koma だけ直せば済む（2026-12-04）。
+    // kwinrc [Script-halfsnap] Koma_<画面名>=x,y,マス,列,行,画面の幅,画面の高さ（全体の座標）。変わったときだけ書く
+    property string sharedGrid: ""
+    Connections { target: Plasmoid.containment; function onScreenGeometryChanged() { shareGrid.restart() } }
+    Timer {
+        id: shareGrid
+        interval: 1500
+        onTriggered: {
+            // 画面は位置で見分ける（起動直後の Screen は主画面を指すことがあり、別の画面の名前で書いてしまった）
+            const sg = Plasmoid.containment.screenGeometry
+            let out = null
+            for (let i = 0; i < Qt.application.screens.length; i++) {
+                const s = Qt.application.screens[i]
+                if (Math.abs(s.virtualX - sg.x) <= 2 && Math.abs(s.virtualY - sg.y) <= 2) out = s
+            }
+            if (!root.cells || !out || !/^[A-Za-z0-9_.-]+$/.test(out.name) || Plasmoid.containment.screen < 0) return
+            const c = root.cells
+            const v = [sg.x + c.x, sg.y + c.y, c.cell, c.cols, c.rows, out.width, out.height].map(Math.round).join(",")
+            if (v === root.sharedGrid) return
+            root.sharedGrid = v
+            gridWriter.connectSource("kwriteconfig6 --file kwinrc --group Script-halfsnap --key Koma_" + out.name + " " + v
+                + " && [ \"$(qdbus-qt6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded halfsnap)\" = true ]"
+                + " && qdbus-qt6 org.kde.KWin /KWin reconfigure; true")
+        }
+    }
+    P5Support.DataSource {
+        id: gridWriter
+        engine: "executable"
+        onNewData: source => disconnectSource(source)
+    }
     Component.onCompleted: {
         for (const applet of Plasmoid.applets) addApplet(applet)
         ready = true
         load()
+        shareGrid.restart()
     }
     Connections {
         target: Plasmoid

@@ -25,7 +25,7 @@ From the [KDE Store](https://store.kde.org/p/2383378): right-click the desktop �
 Install **Koma** and the pieces you want, then right-click → Desktop and Wallpaper… → Layout: **Koma**.
 
 Or download the `.plasmoid` files from [Releases](https://github.com/nagata1634/koma/releases):
-`kpackagetool6 -t Plasma/Applet -i koma-desktop-1.1.plasmoid`.
+`kpackagetool6 -t Plasma/Applet -i koma-desktop-1.2.plasmoid`.
 
 ## Grid
 

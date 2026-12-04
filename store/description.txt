@@ -10,7 +10,7 @@ Pieces made for koma (each also works on an ordinary desktop):
 - Koma Weather · Koma Health · Koma Market · Koma RSS — search "Koma" in Get New Widgets
 - Make your own: ./koma new, ./koma pack — and list it in the catalog https://nagata1634.github.io/koma/catalog/
 
-Windows on the same grid: Half Snap (KWin script) https://store.kde.org/p/2383377
+Windows on the same grid: Half Snap (KWin script) https://store.kde.org/p/2383377 — the desktop hands it the grid, so windows and pieces share the same lines.
 
 Guide with pictures: https://nagata1634.github.io/koma/
 Source and specification: https://github.com/nagata1634/koma
@@ -20,4 +20,5 @@ KDE Plasma 6 のデスクトップをマス目にします。ウィジェット�
 マス目の列・行はいつも偶数で、駒が端まできっちり埋まります。設定で「下に空けておく高さ」を決めると、大きさを変えるドックや隠れるドックでも駒が動きません。
 入れたら、右クリック →「デスクトップと壁紙」→ レイアウトで「コマ」を選んで適用。
 駒（天気・調子・市況・見出し）は別の商品です。「Koma」で探してください。誰でも自分の駒を作って載せられます。
+窓をマス目に寄せる Half Snap（KWin スクリプト）には、デスクトップがマス目を渡すので、窓と駒が同じ線に揃います。
 使い方: https://nagata1634.github.io/koma/

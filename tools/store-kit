@@ -80,7 +80,9 @@ def changed_since(repo, prev, paths):
 
 def build(repo, conf, koma, out):
     if conf.get("build"):
-        r = subprocess.run(conf["build"], shell=True, cwd=repo, capture_output=True, text=True)
+        # 作る手順に koma の場所を KOMA で渡す（マス目の計算を koma から取り込むもの用。Half Snap）
+        r = subprocess.run(conf["build"], shell=True, cwd=repo, capture_output=True, text=True,
+                           env=dict(os.environ, KOMA=koma))
     else:
         r = subprocess.run([os.path.join(koma, "koma"), "pack", repo, out], capture_output=True, text=True)
     if r.returncode:
