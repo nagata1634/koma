@@ -149,6 +149,7 @@ def main(argv):
         "- [ ] Basics の Version を `%s` に" % ver,
         "- [ ] 画像（Gallery Pictures）: " + ("今の画像を消して、次の順に入れ直す: " + "、".join("`%s`" % p for p in pics) if pics_changed else "変わっていません" + same),
         "- [ ] 説明文（Product Description）: " + ("添付の `store-description.txt` の中身に置き換える" if desc_changed else "変わっていません" + same),
+        "- [ ] Changelog: Title に `%s`、Text に下の「この版の変更点」を貼って Save Changelog（すぐ公開される）" % ver,
         "- [ ] 利用規約（Terms and Conditions）にチェックして Save",
         "- [ ] 公開ページ %s で版とファイルを確かめて、この票を閉じる" % url,
         "",
