@@ -10,5 +10,7 @@
     <entry name="grids" type="String"><default></default></entry>
     <entry name="gap" type="Int"><default>16</default></entry>
     <entry name="opacity" type="Int"><default>72</default></entry>
+    <!-- 下の端に空けておく高さ（px）。0 ならパネルに合わせる（今まで通り）。大きさを変えるドックや窓に合わせて隠れるドックでも、駒を動かさないため -->
+    <entry name="bottomReserve" type="Int"><default>0</default></entry>
   </group>
 </kcfg>

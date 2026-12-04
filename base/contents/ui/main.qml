@@ -12,7 +12,12 @@ import "code/Arrange.js" as Arrange
 ContainmentItem {
     id: root
 
-    readonly property rect work: availableScreenRect
+    // 駒を並べる範囲。下の端は「空けておく高さ」が決まっていればそれで固定する（パネルの高さが変わっても駒を動かさない）
+    readonly property int bottomReserve: Plasmoid.configuration.bottomReserve
+    readonly property rect work: bottomReserve > 0
+        ? Qt.rect(availableScreenRect.x, availableScreenRect.y, availableScreenRect.width,
+                  Math.max(0, height - bottomReserve - availableScreenRect.y))
+        : availableScreenRect
     readonly property var cells: work.width > 0 ? Core.grid({ x: work.x, y: work.y, width: work.width, height: work.height }, Core.fixedOf(Plasmoid.configuration.grids, Screen.width, Screen.height)) : null
     readonly property string shape: cells ? cells.cols + "x" + cells.rows : ""
     readonly property bool editing: Plasmoid.containment.corona?.editMode ?? false
@@ -20,7 +25,7 @@ ContainmentItem {
     property bool ready: false
     Connections {
         target: Plasmoid.configuration
-        function onValueChanged(key) { if (key === "gap") root.arrange() }
+        function onValueChanged(key) { if (key === "gap" || key === "bottomReserve") root.arrange() }
     }
     property var items: []    // いまの並び [{id, col, row, w, h}]
     property var waiting: []  // 入りきらない駒（消さずに隠しておく）
