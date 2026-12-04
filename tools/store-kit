@@ -127,7 +127,7 @@ def main(argv):
         shutil.copy(os.path.join(repo, g), os.path.join(assets, p))
         pics.append(p)
     prev = previous_tag(repo, tag)
-    pics_changed = changed_since(repo, prev, gallery + ["store/store.json"])
+    pics_changed = changed_since(repo, prev, gallery)   # store.json は含めない（記録を作っただけで「変わった」になった。2026-12-04）
     desc_changed = changed_since(repo, prev, ["store/description.txt"])
     url, file = STORE % conf["id"], os.path.basename(pkg)
 
