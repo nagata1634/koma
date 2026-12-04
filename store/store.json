@@ -1,0 +1,9 @@
+{
+  "id": 2383378,
+  "metadata": "base/metadata.json",
+  "build": "./make-archives.sh",
+  "gallery": [
+    "store/gallery-desktop.jpg",
+    "store/gallery-arrange.jpg"
+  ]
+}

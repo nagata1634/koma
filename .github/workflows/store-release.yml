@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# 版のタグ（v1.2 など）から GitHub のリリースを作り、KDE Store の更新の作業票（issue）を立てる。
+# koma と各駒のリポジトリが呼ぶ（呼ぶ側の .github/workflows/release.yml）。ストアの更新そのものは人が画面で行う
+# （ストアに公式の API が無く、機械に画面を操作させるにはパスワードを預ける必要があるため。2026-12-04）。
+name: store-release
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # リリースを作る
+      issues: write     # 作業票を立てる
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }   # 前の版のタグと比べる
+      - uses: actions/checkout@v4
+        if: github.repository != 'nagata1634/koma'
+        with: { repository: nagata1634/koma, path: .koma, persist-credentials: false }
+      - name: 一式を作る
+        env: { TAG: "${{ github.ref_name }}" }
+        run: |
+          k=.koma; [ -d .koma ] || k=.
+          python3 -I "$k/tools/store-kit" . "$RUNNER_TEMP/kit" --tag "$TAG" --koma "$k"
+      - name: リリースと作業票
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          TAG: "${{ github.ref_name }}"
+        run: |
+          kit="$RUNNER_TEMP/kit"
+          gh release create "$TAG" "$kit"/assets/* --repo "$GITHUB_REPOSITORY" --title "${TAG#v}" --notes-file "$kit/release.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$(cat "$kit/issue-title.txt")" --body-file "$kit/issue.md" --assignee "$GITHUB_REPOSITORY_OWNER"
+          echo "作業票を立てました: $(cat "$kit/issue-title.txt")" >> "$GITHUB_STEP_SUMMARY"

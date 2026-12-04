@@ -55,7 +55,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Pieces by others are listed in the [cata
 | `dev/` | Podman container: a headless Plasma for tests and screenshots (sibling `../koma-*` piece repositories are mounted read-only) |
 
 Tests: `node core/test.js`, `cd screens && python3 test_roles.py`, the rest as in `.github/workflows/test.yml`.
-Store file of the desktop: `./make-archives.sh` → `dist/`.
+Store file of the desktop: `./make-archives.sh` → `dist/`. Releasing (koma and pieces, semi-automatic): [docs/RELEASING.md](docs/RELEASING.md).
 
 License: MIT. A hobby project; replies may be slow.
 

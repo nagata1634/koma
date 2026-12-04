@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""KDE Store に出すための一式を作る（半自動の公開。2026-12-04）。ストアへの送り出しは人が画面で行う。
+
+  tools/store-kit <リポジトリ> <出力> [--tag v1.2] [--koma <koma の場所>]
+  tools/store-kit <リポジトリ> --check [--tag v1.2]      作らずに、元のファイルがそろっているかだけ見る
+
+元にするもの（リポジトリの中）:
+  store/store.json        {"id": 2383410, "gallery": ["store/sizes/sizes.png", …（5 枚まで）],
+                           "metadata": "metadata.json", "build": "./make-archives.sh"（無ければ koma pack）}
+  store/description.txt   ストアの説明文（ストアの欄にそのまま貼る文）
+  CHANGELOG.md            「## 1.2」の見出しの下に、その版の変更点
+
+出力:
+  assets/   リリースに付けるもの（.plasmoid・説明文・番号付きの画像）
+  release.md  リリースの本文（変更点・MD5）
+  issue.md, issue-title.txt  人への作業票（ストアの編集画面での手順）
+ストアの API は公式に無く、画面を機械で操作するにはパスワードを預ける必要があるため、そこは人が行う。"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+STORE = "https://store.kde.org/p/%d/"
+
+
+def die(msg):
+    sys.exit("store-kit: " + msg)
+
+
+def load(repo):
+    try:
+        conf = json.load(open(os.path.join(repo, "store/store.json")))
+    except (OSError, ValueError) as e:
+        die("store/store.json を読めません: %s" % e)
+    if not isinstance(conf.get("id"), int):
+        die("store/store.json に id（ストアの番号）がありません")
+    meta = json.load(open(os.path.join(repo, conf.get("metadata", "metadata.json"))))["KPlugin"]
+    gallery = conf.get("gallery", [])
+    if not 1 <= len(gallery) <= 5:
+        die("gallery は 1〜5 枚（ストアの上限は 5 枚）")
+    for g in gallery + ["store/description.txt", "store/logo.png"]:
+        if not os.path.isfile(os.path.join(repo, g)):
+            die("ありません: " + g)
+    return conf, meta, gallery
+
+
+def changes(repo, ver):
+    try:
+        text = open(os.path.join(repo, "CHANGELOG.md")).read()
+    except OSError:
+        die("CHANGELOG.md がありません")
+    m = re.search(r"^## +v?%s\b[^\n]*\n(.*?)(?=^## |\Z)" % re.escape(ver), text, re.M | re.S)
+    if not m or not m.group(1).strip():
+        die("CHANGELOG.md に「## %s」の変更点がありません" % ver)
+    return m.group(1).strip()
+
+
+def previous_tag(repo, tag):
+    r = subprocess.run(["git", "-C", repo, "tag", "--list", "v*", "--sort=-v:refname"], capture_output=True, text=True)
+    tags = [t for t in r.stdout.split() if t != tag]
+    newer = [t for t in tags if _key(t) < _key(tag)] if tag else tags
+    return newer[0] if newer else None
+
+
+def _key(t):
+    return [int(x) if x.isdigit() else x for x in re.split(r"[.\-]", t.lstrip("v"))]
+
+
+def changed_since(repo, prev, paths):
+    """前の版から変わったか（分からなければ True＝確かめてもらう）"""
+    if not prev:
+        return True
+    r = subprocess.run(["git", "-C", repo, "diff", "--quiet", prev, "HEAD", "--", *paths])
+    return r.returncode != 0
+
+
+def build(repo, conf, koma, out):
+    if conf.get("build"):
+        r = subprocess.run(conf["build"], shell=True, cwd=repo, capture_output=True, text=True)
+    else:
+        r = subprocess.run([os.path.join(koma, "koma"), "pack", repo, out], capture_output=True, text=True)
+    if r.returncode:
+        die("パッケージを作れません:\n" + r.stdout + r.stderr)
+    path = r.stdout.strip().splitlines()[-1]
+    path = path if os.path.isabs(path) else os.path.join(repo, path)
+    if os.path.dirname(os.path.abspath(path)) != os.path.abspath(out):
+        path = shutil.copy(path, out)
+    return path
+
+
+def main(argv):
+    args, opts = [], {}
+    it = iter(argv)
+    for a in it:
+        if a in ("--tag", "--koma"):
+            opts[a] = next(it, "")
+        elif a == "--check":
+            opts[a] = True
+        else:
+            args.append(a)
+    repo = os.path.abspath(args[0] if args else ".")
+    conf, meta, gallery = load(repo)
+    ver, name = meta.get("Version", ""), meta.get("Name", "")
+    tag = opts.get("--tag", "")
+    if tag and tag.lstrip("v") != ver:
+        die("タグ %s と metadata の版 %s が違います" % (tag, ver))
+    notes = changes(repo, ver)
+    if opts.get("--check"):
+        print("store-kit: そろっています（%s %s）" % (name, ver))
+        return
+    if len(args) < 2:
+        die("出力の場所がありません")
+    out = os.path.abspath(args[1])
+    assets = os.path.join(out, "assets")
+    os.makedirs(assets, exist_ok=True)
+    koma = os.path.abspath(opts.get("--koma") or os.path.join(os.path.dirname(__file__), ".."))
+    pkg = build(repo, conf, koma, assets)
+    md5 = hashlib.md5(open(pkg, "rb").read()).hexdigest()
+    shutil.copy(os.path.join(repo, "store/description.txt"), os.path.join(assets, "store-description.txt"))
+    pics = []
+    for i, g in enumerate(gallery, 1):
+        p = "store-%d-%s" % (i, os.path.basename(g))
+        shutil.copy(os.path.join(repo, g), os.path.join(assets, p))
+        pics.append(p)
+    prev = previous_tag(repo, tag)
+    pics_changed = changed_since(repo, prev, gallery + ["store/store.json"])
+    desc_changed = changed_since(repo, prev, ["store/description.txt"])
+    url, file = STORE % conf["id"], os.path.basename(pkg)
+
+    open(os.path.join(out, "release.md"), "w").write(
+        "%s\n\n---\nKDE Store: %s ・ `%s` MD5 `%s`\n" % (notes, url, file, md5))
+    open(os.path.join(out, "issue-title.txt"), "w").write("KDE Store を %s に更新" % ver)
+    rel = "https://github.com/%s/releases/tag/%s" % (os.environ.get("GITHUB_REPOSITORY", "…"), tag or "v" + ver)
+    same = "（前の版 %s から変わっていません。触らなくて大丈夫です）" % prev if prev else ""
+    lines = [
+        "%s %s を公開しました。KDE Store は画面で更新します（パスワードを預けないため、ここだけ手で行います）。" % (name, ver),
+        "",
+        "- 編集画面: %sedit" % url,
+        "- 上げるもの: [リリース %s](%s) の添付" % (tag or "v" + ver, rel),
+        "",
+        "## 手順",
+        "- [ ] Files: `%s` を上げる。表に出る MD5 が `%s` と同じか見る" % (file, md5),
+        "- [ ] その行の Version に `%s`、Description に `%s %s (Plasma 6)` → Update" % (ver, name, ver),
+        "- [ ] 古い版のファイルをごみ箱の印で消す（消したファイルは保管され、ダウンロード数も残ります）",
+        "- [ ] Basics の Version を `%s` に" % ver,
+        "- [ ] 画像（Gallery Pictures）: " + ("今の画像を消して、次の順に入れ直す: " + "、".join("`%s`" % p for p in pics) if pics_changed else "変わっていません" + same),
+        "- [ ] 説明文（Product Description）: " + ("添付の `store-description.txt` の中身に置き換える" if desc_changed else "変わっていません" + same),
+        "- [ ] 利用規約（Terms and Conditions）にチェックして Save",
+        "- [ ] 公開ページ %s で版とファイルを確かめて、この票を閉じる" % url,
+        "",
+        "## この版の変更点",
+        notes,
+    ]
+    open(os.path.join(out, "issue.md"), "w").write("\n".join(lines) + "\n")
+    print(out)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
